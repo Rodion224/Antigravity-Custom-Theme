@@ -3,32 +3,63 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Antigravity Custom Theme Installer</title>
+<title>Antigravity Custom Theme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
 <style>
   :root {
-    --bg: #0b0c10;
-    --surface: #12141a;
-    --surface-hover: #171a22;
-    --surface-2: #0e1015;
+    --bg: #090a0d;
+    --bg-elev: rgba(16, 17, 22, 0.85);
+    --card: linear-gradient(180deg, rgba(255, 255, 255, 0.036) 0%, rgba(255, 255, 255, 0.014) 100%);
+    --card-solid: #121318;
+    --card-hover: rgba(255, 255, 255, 0.055);
+    --input: rgba(8, 9, 12, 0.72);
     --border: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.14);
-    --text: #f3f4f6;
-    --muted: #9ca3af;
-    --dim: #6b7280;
-    --accent: #a7c080;
-    --blue: #60a5fa;
-    --blue-bg: rgba(96, 165, 250, 0.12);
-    --green: #34d399;
-    --green-bg: rgba(52, 211, 153, 0.12);
+    --border-strong: rgba(255, 255, 255, 0.15);
+    --text: #f4f4f5;
+    --muted: #a1a1aa;
+    --dim: #71717a;
+    --accent: #e4e4e7;
+    --mint: #34d399;
+    --mint-bg: rgba(52, 211, 153, 0.1);
+    --mint-border: rgba(52, 211, 153, 0.25);
+    --sky-bg: rgba(56, 189, 248, 0.1);
+    --sky-border: rgba(56, 189, 248, 0.26);
     --amber: #fbbf24;
-    --amber-bg: rgba(251, 191, 36, 0.12);
+    --amber-bg: rgba(251, 191, 36, 0.1);
     --red: #f87171;
-    --red-bg: rgba(248, 113, 113, 0.12);
-    --btn-primary-bg: #f3f4f6;
-    --btn-primary-fg: #0b0c10;
-    --radius-lg: 14px;
-    --radius-md: 10px;
-    --radius-sm: 8px;
+    --red-bg: rgba(248, 113, 113, 0.09);
+    --primary-bg: #f4f4f5;
+    --primary-fg: #09090b;
+    --pill-bg: rgba(255, 255, 255, 0.05);
+  }
+
+  body.light {
+    --bg: #fafafa;
+    --bg-elev: rgba(255, 255, 255, 0.92);
+    --card: #ffffff;
+    --card-solid: #ffffff;
+    --card-hover: #f4f4f5;
+    --input: #f4f4f5;
+    --border: rgba(9, 9, 11, 0.08);
+    --border-strong: rgba(9, 9, 11, 0.15);
+    --text: #09090b;
+    --muted: #52525b;
+    --dim: #71717a;
+    --accent: #18181b;
+    --mint: #16a34a;
+    --mint-bg: rgba(22, 163, 74, 0.08);
+    --mint-border: rgba(22, 163, 74, 0.22);
+    --sky-bg: rgba(9, 9, 11, 0.05);
+    --sky-border: rgba(9, 9, 11, 0.14);
+    --amber: #d97706;
+    --amber-bg: rgba(217, 119, 6, 0.09);
+    --red: #dc2626;
+    --red-bg: rgba(220, 38, 38, 0.07);
+    --primary-bg: #18181b;
+    --primary-fg: #fafafa;
+    --pill-bg: rgba(9, 9, 11, 0.05);
   }
 
   * {
@@ -44,8 +75,8 @@
     height: 100%;
     background: var(--bg);
     color: var(--text);
-    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
-    font-size: 13px;
+    font-family: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 13.5px;
     line-height: 1.45;
     overflow: hidden;
   }
@@ -54,208 +85,233 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
-    padding: 18px 20px 14px;
-    gap: 14px;
     background:
-      radial-gradient(640px 220px at 14% -8%, rgba(96, 165, 250, 0.07), transparent 65%),
-      radial-gradient(520px 200px at 88% -6%, rgba(167, 192, 128, 0.06), transparent 65%),
+      radial-gradient(520px 210px at 14% -4%, rgba(250, 204, 21, 0.055), transparent 65%),
+      radial-gradient(560px 240px at 86% 6%, rgba(56, 189, 248, 0.07), transparent 68%),
+      radial-gradient(460px 200px at 50% 105%, rgba(52, 211, 153, 0.045), transparent 68%),
       var(--bg);
   }
+  body.light .app { background: var(--bg); }
 
-  /* Header */
+  /* Top Header Bar */
   .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 14px;
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    backdrop-filter: blur(16px);
+    flex-shrink: 0;
   }
+
   .brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     min-width: 0;
   }
-  .logo-box {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
-    border: 1px solid var(--border-strong);
+  .logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    overflow: hidden;
   }
-  .brand-text {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
+  .logo img {
+    width: 36px;
+    height: 36px;
+    display: block;
+    object-fit: contain;
   }
-  .title-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .title {
-    font-size: 16px;
-    font-weight: 600;
-    letter-spacing: -0.015em;
+  .brand-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
     color: var(--text);
   }
-  .ver-pill {
+  .brand-sub {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1px;
+  }
+  .ver-tag {
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
+    color: var(--muted);
+    background: var(--pill-bg);
     padding: 1px 7px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.07);
     border: 1px solid var(--border);
-    color: var(--muted);
   }
-  .subtitle {
-    font-size: 12px;
+
+  /* Segmented Navigation Pills */
+  .nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: 10px;
+    background: var(--input);
+    border: 1px solid var(--border);
+  }
+  .nav-pill {
+    border: none;
+    background: transparent;
     color: var(--muted);
-    margin-top: 1px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 13px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .nav-pill:hover { color: var(--text); }
+  .nav-pill.active {
+    background: var(--card);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+    border: 1px solid var(--border);
+  }
+  body.light .nav-pill.active {
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
   }
 
   .header-right {
     display: flex;
     align-items: center;
     gap: 8px;
-    flex-shrink: 0;
-  }
-  .lang-switch {
-    display: inline-flex;
-    padding: 2px;
-    border-radius: 9px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-  }
-  .lang-btn {
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 600;
-    padding: 4px 9px;
-    border-radius: 7px;
-    cursor: pointer;
-    transition: all 0.14s ease;
-  }
-  .lang-btn.active {
-    background: rgba(255, 255, 255, 0.11);
-    color: var(--text);
-  }
-  .lang-btn:hover:not(.active) {
-    color: var(--text);
   }
 
-  /* Repository links strip */
-  .links-bar {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .repo-link {
-    display: flex;
+  .update-chip {
+    display: none;
     align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: var(--radius-md);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
-    cursor: pointer;
-    text-align: left;
-    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
-  }
-  .repo-link:hover {
-    background: var(--surface-hover);
-    border-color: var(--border-strong);
-  }
-  .repo-link:active {
-    transform: translateY(0.5px);
-  }
-  .repo-link-left {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    min-width: 0;
-  }
-  .repo-link-meta {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .repo-link-kicker {
-    font-size: 10.5px;
-    color: var(--dim);
-    font-weight: 500;
-  }
-  .repo-link-name {
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--mint-bg);
+    border: 1px solid var(--mint-border);
+    color: var(--mint);
+    font-family: inherit;
     font-size: 12px;
-    font-weight: 500;
-    color: var(--text);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    font-weight: 600;
+    cursor: pointer;
+    transition: filter 0.14s ease;
   }
-  .ext-ic {
-    color: var(--muted);
-    flex-shrink: 0;
-    transition: color 0.14s ease, transform 0.14s ease;
-  }
-  .repo-link:hover .ext-ic {
-    color: var(--text);
-    transform: translate(1px, -1px);
-  }
+  .update-chip:hover { filter: brightness(1.12); }
 
-  /* Main scrollable cards area */
-  .cards {
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    padding-right: 2px;
-  }
-  .cards::-webkit-scrollbar { width: 6px; }
-  .cards::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-  }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 14px 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
-    transition: border-color 0.16s ease, background 0.16s ease;
-  }
-  .card.selected {
-    border-color: rgba(255, 255, 255, 0.16);
-  }
-  .card-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-  }
-  .card-title-wrap {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-  .card-icon {
+  .icon-btn {
     width: 32px;
     height: 32px;
     border-radius: 8px;
-    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+  /* Body */
+  .main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 18px 22px;
+  }
+  .main::-webkit-scrollbar { width: 6px; }
+  .main::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.22);
+    border-radius: 999px;
+  }
+
+  .tab { display: none; flex-direction: column; gap: 14px; max-width: 900px; margin: 0 auto; }
+  .tab.active { display: flex; }
+
+  /* Hero Card — glossy Antigravity glass surface matching app icon */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background:
+      radial-gradient(280px 140px at 6% 10%, rgba(250, 204, 21, 0.07), transparent 70%),
+      radial-gradient(320px 150px at 94% 90%, rgba(56, 189, 248, 0.08), transparent 70%),
+      var(--card);
+    border: 1px solid var(--border-strong);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  body.light .hero {
+    background: var(--card);
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+  }
+  .hero-left { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--mint);
+    letter-spacing: 0.02em;
+  }
+  .hero-kicker.warn { color: var(--amber); }
+  .hero-kicker.idle { color: var(--accent); }
+  .hero-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .hero-sub { font-size: 12.5px; color: var(--muted); }
+  .hero-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+  /* Grid of Client Cards */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.15s ease;
+  }
+  .card:hover { border-color: var(--border-strong); }
+
+  .card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .card-id { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .card-ico {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--pill-bg);
     border: 1px solid var(--border);
     display: flex;
     align-items: center;
@@ -263,67 +319,119 @@
     flex-shrink: 0;
     color: var(--text);
   }
-  .card-title-col {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .card-title-line {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .card-name {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: var(--text);
-  }
-  .card-desc {
-    font-size: 11.5px;
-    color: var(--muted);
-    margin-top: 1px;
-  }
+  .card-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-type { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-size: 11px;
-    font-weight: 500;
-    padding: 2px 8px;
+    font-weight: 600;
+    padding: 3px 8px;
     border-radius: 999px;
-    border: 1px solid transparent;
+    white-space: nowrap;
   }
-  .badge::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .badge.installed { color: var(--green); background: var(--green-bg); border-color: rgba(52, 211, 153, 0.24); }
-  .badge.ready { color: var(--blue); background: var(--blue-bg); border-color: rgba(96, 165, 250, 0.24); }
-  .badge.missing { color: var(--amber); background: var(--amber-bg); border-color: rgba(251, 191, 36, 0.24); }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.ok { color: var(--mint); background: var(--mint-bg); border: 1px solid var(--mint-border); }
+  .badge.ready { color: var(--accent); background: var(--sky-bg); border: 1px solid var(--sky-border); }
+  .badge.missing { color: var(--amber); background: var(--amber-bg); border: 1px solid rgba(251, 191, 36, 0.25); }
 
-  .card-controls {
+  .path-preview {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    color: var(--dim);
+    background: var(--input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-foot {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 8px;
-    flex-shrink: 0;
+    margin-top: auto;
   }
 
-  /* Toggle switch (Antigravity Settings style) */
+  /* Update Banner (Overview & Settings) */
+  .upd-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+  }
+  .upd-strip.has-upd {
+    background: var(--mint-bg);
+    border-color: var(--mint-border);
+  }
+  .upd-left { display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+
+  /* Buttons */
+  .btn {
+    height: 33px;
+    padding: 0 13px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: var(--pill-bg);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.13s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--muted); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { height: 29px; padding: 0 10px; font-size: 12px; }
+  .btn-primary {
+    height: 36px;
+    padding: 0 16px;
+    background: var(--primary-bg);
+    color: var(--primary-fg);
+    border-color: var(--primary-bg);
+    font-weight: 600;
+  }
+  .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+  .btn-mint {
+    background: var(--mint);
+    color: #06281c;
+    border-color: var(--mint);
+    font-weight: 600;
+  }
+  .btn-danger {
+    color: var(--red);
+    border-color: rgba(248, 113, 113, 0.28);
+    background: var(--red-bg);
+  }
+  .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.18); }
+
   .switch {
     position: relative;
     width: 38px;
     height: 22px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.14);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid var(--border);
     cursor: pointer;
-    transition: background 0.16s ease, border-color 0.16s ease;
     padding: 0;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
   }
+  body.light .switch { background: rgba(9, 9, 11, 0.16); }
   .switch::after {
     content: "";
     position: absolute;
@@ -332,409 +440,417 @@
     width: 16px;
     height: 16px;
     border-radius: 50%;
-    background: #d1d5db;
-    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+    background: #d4d4d8;
+    transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
   }
-  .switch.on {
-    background: var(--btn-primary-bg);
-    border-color: var(--btn-primary-bg);
-  }
-  .switch.on::after {
-    transform: translateX(16px);
-    background: var(--btn-primary-fg);
-  }
+  .switch.on { background: var(--primary-bg); border-color: var(--primary-bg); }
+  .switch.on::after { transform: translateX(16px); background: var(--primary-fg); }
 
-  /* Path picker row */
-  .path-label {
-    font-size: 11px;
-    color: var(--muted);
-    margin-bottom: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .path-row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
+  /* Inputs */
+  .path-row { display: flex; align-items: center; gap: 8px; }
   .path-input {
     flex: 1;
     min-width: 0;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: var(--radius-sm);
-    background: var(--surface-2);
+    height: 33px;
+    padding: 0 11px;
+    border-radius: 8px;
+    background: var(--input);
     border: 1px solid var(--border);
     color: var(--text);
     font-family: "Cascadia Mono", Consolas, monospace;
     font-size: 11.5px;
     outline: none;
     user-select: text;
-    transition: border-color 0.14s ease;
   }
-  .path-input:focus {
-    border-color: rgba(255, 255, 255, 0.28);
-  }
-  .path-input::placeholder {
-    color: var(--dim);
-    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
-  }
+  .path-input:focus { border-color: var(--accent); }
 
-  .sub-info {
+  /* Compact repo link pills */
+  .repo-links-row {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: 8px;
-    font-size: 11.5px;
-    color: var(--muted);
     flex-wrap: wrap;
+    margin-top: 2px;
   }
-  .sub-path {
-    display: flex;
+  .repo-pill {
+    display: inline-flex;
     align-items: center;
     gap: 6px;
-    min-width: 0;
+    height: 28px;
+    padding: 0 11px;
+    border-radius: 8px;
+    background: var(--pill-bg);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.13s ease;
   }
-  .mono-dim {
-    font-family: "Cascadia Mono", Consolas, monospace;
-    font-size: 11px;
-    color: var(--dim);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 340px;
+  .repo-pill:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--card-hover);
   }
 
-  /* Buttons */
-  .btn {
-    height: 32px;
-    padding: 0 12px;
-    border-radius: var(--radius-sm);
+  /* Settings segments */
+  .seg {
+    display: inline-flex;
+    padding: 3px;
+    border-radius: 9px;
+    background: var(--input);
+    border: 1px solid var(--border);
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: inherit;
     font-size: 12px;
     font-weight: 500;
-    border: 1px solid var(--border-strong);
-    background: rgba(255, 255, 255, 0.05);
-    color: var(--text);
+    padding: 5px 12px;
+    border-radius: 6px;
     cursor: pointer;
-    display: inline-flex;
+  }
+  .seg-btn.active { background: var(--card); color: var(--text); font-weight: 600; border: 1px solid var(--border); }
+
+  .set-row {
+    display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 6px;
-    transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
-    white-space: nowrap;
-  }
-  .btn:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.22);
-  }
-  .btn:active:not(:disabled) {
-    transform: translateY(0.5px);
-  }
-  .btn:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
-  }
-  .btn-sm {
-    height: 27px;
-    padding: 0 10px;
-    font-size: 11.5px;
-  }
-  .btn-primary {
-    height: 36px;
-    padding: 0 18px;
-    background: var(--btn-primary-bg);
-    color: var(--btn-primary-fg);
-    border-color: var(--btn-primary-bg);
-    font-weight: 600;
-    font-size: 12.5px;
-  }
-  .btn-primary:hover:not(:disabled) {
-    background: #ffffff;
-    border-color: #ffffff;
-  }
-  .btn-danger {
-    color: var(--red);
-    border-color: rgba(248, 113, 113, 0.28);
-    background: rgba(248, 113, 113, 0.07);
-  }
-  .btn-danger:hover:not(:disabled) {
-    background: rgba(248, 113, 113, 0.15);
-    border-color: rgba(248, 113, 113, 0.48);
-  }
-  .btn-danger-lg {
-    height: 36px;
-    padding: 0 14px;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 16px;
+    border-radius: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
   }
 
-  /* Log box */
+  /* Log */
   .log-box {
-    background: var(--surface-2);
+    background: var(--input);
     border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: 9px 11px;
-    height: 114px;
+    border-radius: 12px;
+    padding: 14px;
+    min-height: 310px;
+    max-height: 380px;
     overflow-y: auto;
     font-family: "Cascadia Mono", Consolas, monospace;
-    font-size: 11px;
-    line-height: 1.5;
-    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
     user-select: text;
   }
-  .log-box::-webkit-scrollbar { width: 5px; }
-  .log-box::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 999px;
-  }
-  .log-line { white-space: pre-wrap; word-break: break-word; }
-  .log-line.ok { color: var(--green); }
-  .log-line.err { color: var(--red); }
+  .log-line.ok { color: var(--mint); }
   .log-line.warn { color: var(--amber); }
-  .log-line.info { color: #cbd5e1; }
+  .log-line.err { color: var(--red); }
+  .log-line.info { color: var(--muted); }
 
-  /* Action footer */
-  .actions {
+  /* Footer */
+  .footer {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-  }
-  .actions-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .actions-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .check-opt {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
+    padding: 9px 22px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
     font-size: 11.5px;
-    color: var(--muted);
-    cursor: pointer;
-  }
-  .check-opt input {
-    accent-color: #f3f4f6;
-    width: 14px;
-    height: 14px;
-    cursor: pointer;
-  }
-
-  .footer-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
     color: var(--dim);
-    padding-top: 2px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    flex-shrink: 0;
   }
+  .foot-left { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--dim); }
+  .dot.ok { background: var(--mint); }
+  .dot.warn { background: var(--amber); }
 
-  /* Modal dialog */
+  /* Modal */
   .modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(5, 6, 9, 0.72);
+    background: rgba(5, 8, 12, 0.72);
     backdrop-filter: blur(6px);
     display: none;
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 50;
+    z-index: 60;
   }
   .modal-backdrop.open { display: flex; }
   .modal {
     width: 100%;
-    max-width: 420px;
-    background: #151820;
+    max-width: 430px;
+    background: var(--card-solid);
     border: 1px solid var(--border-strong);
     border-radius: 14px;
     padding: 18px;
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
     display: flex;
     flex-direction: column;
     gap: 12px;
   }
-  .modal-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
-  .modal-body { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .modal-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .modal-body { font-size: 12.5px; color: var(--muted); line-height: 1.5; white-space: pre-wrap; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 </style>
 </head>
 <body>
 <div class="app">
   <!-- Header -->
-  <div class="header">
+  <header class="header">
     <div class="brand">
-      <div class="logo-box" aria-hidden="true">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+      <div class="logo">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
           <defs>
-            <linearGradient id="agGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#60A5FA"/>
-              <stop offset="48%" stop-color="#34D399"/>
-              <stop offset="100%" stop-color="#A7C080"/>
+            <linearGradient id="agLogoBg" x1="2" y1="2" x2="34" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1A1D26"/>
+              <stop offset="100%" stop-color="#101116"/>
+            </linearGradient>
+            <linearGradient id="agLogoArch" x1="9" y1="26" x2="26" y2="8" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38BDF8"/>
+              <stop offset="40%" stop-color="#34D399"/>
+              <stop offset="72%" stop-color="#FACC15"/>
+              <stop offset="100%" stop-color="#F87171"/>
             </linearGradient>
           </defs>
-          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#agGrad)"/>
+          <rect x="1.5" y="1.5" width="33" height="33" rx="8.5" fill="url(#agLogoBg)" stroke="rgba(255,255,255,0.14)"/>
+          <path d="M17.2 8.2C14.7 8.2 11.1 19.6 8.8 25.1C8.5 25.8 9.2 26.5 9.9 26.2C12.7 24.9 14.8 21.3 17.2 21.3C19.6 21.3 21.7 24.9 24.5 26.2C25.2 26.5 25.9 25.8 25.6 25.1C23.3 19.6 19.7 8.2 17.2 8.2Z" fill="url(#agLogoArch)"/>
+          <circle cx="26.5" cy="26.5" r="5.5" fill="#1C1E26" stroke="rgba(255,255,255,0.22)" stroke-width="1"/>
+          <path d="M24.3 28.7L27.9 25.1" stroke="#F4F4F5" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M27.4 25.6L29.1 23.9L28.7 26.1L26.9 26.1Z" fill="#34D399"/>
         </svg>
-      </div>
-      <div class="brand-text">
-        <div class="title-row">
-          <span class="title" data-i18n="appTitle">Antigravity Custom Theme</span>
-          <span class="ver-pill" id="verPill">v2.1.0</span>
-        </div>
-        <div class="subtitle" data-i18n="appSub">Установщик кастомной темы, моделей, локализации и экспорта чатов</div>
-      </div>
-    </div>
-    <div class="header-right">
-      <button class="btn btn-sm" id="rescanBtn" title="Rescan">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
-        </svg>
-        <span data-i18n="rescan">Обновить</span>
-      </button>
-      <div class="lang-switch">
-        <button class="lang-btn active" id="langRu" type="button">RU</button>
-        <button class="lang-btn" id="langEn" type="button">EN</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Repository Links -->
-  <div class="links-bar">
-    <button class="repo-link" id="linkThemeRepo" type="button">
-      <div class="repo-link-left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:#d1d5db;flex-shrink:0">
-          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
-        </svg>
-        <div class="repo-link-meta">
-          <span class="repo-link-kicker" data-i18n="themeRepoKicker">Репозиторий кастомной темы</span>
-          <span class="repo-link-name">Rodion224/Antigravity-Custom-Theme</span>
-        </div>
-      </div>
-      <svg class="ext-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-      </svg>
-    </button>
-    <button class="repo-link" id="linkRustRepo" type="button">
-      <div class="repo-link-left">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:#d1d5db;flex-shrink:0">
-          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
-        </svg>
-        <div class="repo-link-meta">
-          <span class="repo-link-kicker" data-i18n="rustRepoKicker">Antigravity на Rust (от Cheburektt)</span>
-          <span class="repo-link-name">Cheburektt/antigravity-rust</span>
-        </div>
-      </div>
-      <svg class="ext-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-      </svg>
-    </button>
-  </div>
-
-  <!-- Target Cards -->
-  <div class="cards">
-    <!-- Electron Card -->
-    <div class="card selected" id="electronCard">
-      <div class="card-head">
-        <div class="card-title-wrap">
-          <div class="card-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/>
-            </svg>
-          </div>
-          <div class="card-title-col">
-            <div class="card-title-line">
-              <span class="card-name" data-i18n="elTitle">Обычный Antigravity (Electron)</span>
-              <span class="badge missing" id="elBadge">Не найден</span>
-            </div>
-            <div class="card-desc" data-i18n="elDesc">Патчит app.asar (с автоматическим бэкапом и пересчётом SHA-256)</div>
-          </div>
-        </div>
-        <div class="card-controls">
-          <button class="btn btn-sm btn-danger" id="elUninstallBtn" type="button" style="display:none" data-i18n="uninstallBtn">Удалить</button>
-          <button class="switch on" id="elToggle" type="button" aria-pressed="true"></button>
-        </div>
       </div>
       <div>
-        <div class="path-label">
-          <span data-i18n="elPathLabel">Путь к app.asar (или Antigravity.exe / папке установки)</span>
-          <span id="elRunningWarn" style="color:var(--amber);display:none" data-i18n="elRunning">Antigravity.exe запущен</span>
+        <div class="brand-title">Antigravity Custom Theme</div>
+        <div class="brand-sub">
+          <span class="ver-tag" id="verTag">v2.1.0</span>
+          <span style="font-size:11px;color:var(--dim)">by Rodion224</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav-pills">
+      <button class="nav-pill active" data-tab="home" type="button" data-i18n="tabHome">Главная</button>
+      <button class="nav-pill" data-tab="paths" type="button" data-i18n="tabPaths">Клиенты и пути</button>
+      <button class="nav-pill" data-tab="settings" type="button" data-i18n="tabSettings">Настройки</button>
+      <button class="nav-pill" data-tab="log" type="button" data-i18n="tabLog">Журнал</button>
+    </nav>
+
+    <div class="header-right">
+      <!-- Shown ONLY when a newer release exists -->
+      <button class="update-chip" id="topUpdateBtn" type="button"></button>
+      <button class="btn btn-sm" id="topLangBtn" type="button" style="height:32px;padding:0 10px;font-weight:600">RU</button>
+      <button class="icon-btn" id="themeBtn" type="button" title="Toggle theme">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: Home -->
+    <section class="tab active" id="tab-home">
+      <div class="hero">
+        <div class="hero-left">
+          <div class="hero-kicker" id="heroKicker">● Проверка...</div>
+          <div class="hero-title" id="heroTitle">Antigravity Custom Theme</div>
+          <div class="hero-sub" id="heroSub">Кастомная тема, виртуальные модели, 10 языков и экспорт чатов.</div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-danger" id="homeUninstallAllBtn" type="button" style="display:none" data-i18n="uninstallAll">Удалить везде</button>
+          <button class="btn btn-primary" id="homeInstallBtn" type="button" data-i18n="installBtn">Установить / Обновить</button>
+        </div>
+      </div>
+
+      <!-- Client Cards -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-top">
+            <div class="card-id">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+              </div>
+              <div>
+                <div class="card-name" data-i18n="elName">Обычный Antigravity (Electron)</div>
+                <div class="card-type">app.asar patcher</div>
+              </div>
+            </div>
+            <span class="badge missing" id="homeElBadge">...</span>
+          </div>
+          <div class="path-preview" id="homeElPath">—</div>
+          <div class="card-foot">
+            <button class="btn btn-sm" id="homeElPathsBtn" type="button" data-i18n="changePath">Указать путь</button>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-sm btn-danger" id="homeElDelBtn" type="button" style="display:none" data-i18n="uninstallShort">Удалить</button>
+              <button class="switch on" id="homeElToggle" type="button"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-top">
+            <div class="card-id">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+              </div>
+              <div>
+                <div class="card-name">Cheburektt/antigravity-rust</div>
+                <div class="card-type">native addon + sidecar</div>
+              </div>
+            </div>
+            <span class="badge ready" id="homeRustBadge">...</span>
+          </div>
+          <div class="path-preview" id="homeRustPath">—</div>
+          <div class="card-foot">
+            <button class="btn btn-sm" id="homeRustPathsBtn" type="button" data-i18n="changePath">Указать путь</button>
+            <div style="display:flex;gap:6px;align-items:center">
+              <button class="btn btn-sm btn-danger" id="homeRustDelBtn" type="button" style="display:none" data-i18n="uninstallShort">Удалить</button>
+              <button class="switch on" id="homeRustToggle" type="button"></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Repo Links -->
+      <div class="repo-links-row">
+        <button class="repo-pill" id="linkThemeRepo" type="button" title="https://github.com/Rodion224/Antigravity-Custom-Theme">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.85">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+          <span>Rodion224/Antigravity-Custom-Theme</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
+
+        <button class="repo-pill" id="linkRustRepo" type="button" title="https://github.com/Cheburektt/antigravity-rust">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" style="opacity:0.85">
+            <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+          </svg>
+          <span>Cheburektt/antigravity-rust</span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.65">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: Clients & Paths -->
+    <section class="tab" id="tab-paths">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="font-size:13px;color:var(--muted)" id="pathsDetectedTxt">Найдено 0 из 2</div>
+        <button class="btn btn-sm" id="rescanBtn" type="button" data-i18n="rescan">Найти автоматически</button>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-name" data-i18n="elName">Обычный Antigravity (Electron)</div>
+            <div class="card-type" data-i18n="elPathHint">Укажите app.asar, Antigravity.exe или папку установки</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge missing" id="pathElBadge">...</span>
+            <button class="switch on" id="pathElToggle" type="button"></button>
+          </div>
         </div>
         <div class="path-row">
           <input class="path-input" id="elPathInput" type="text" placeholder="C:\Users\...\Programs\Antigravity\resources\app.asar" />
           <button class="btn" id="elBrowseBtn" type="button" data-i18n="browse">Обзор...</button>
+          <button class="btn btn-danger" id="elUninstallBtn" type="button" style="display:none" data-i18n="uninstallShort">Удалить</button>
         </div>
       </div>
-      <div class="sub-info" id="elSubInfo"></div>
-    </div>
 
-    <!-- Rust Card -->
-    <div class="card selected" id="rustCard">
-      <div class="card-head">
-        <div class="card-title-wrap">
-          <div class="card-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
-            </svg>
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-name">Cheburektt/antigravity-rust</div>
+            <div class="card-type" data-i18n="rustPathHint">Папка rust-addons (куда ставится custom-theme)</div>
           </div>
-          <div class="card-title-col">
-            <div class="card-title-line">
-              <span class="card-name">Cheburektt/antigravity-rust</span>
-              <span class="badge ready" id="rustBadge">Готов</span>
-            </div>
-            <div class="card-desc" data-i18n="rustDesc">Нативный аддон с theme-sidecar.exe (загружается клиентом из rust-addons)</div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span class="badge ready" id="pathRustBadge">...</span>
+            <button class="switch on" id="pathRustToggle" type="button"></button>
           </div>
-        </div>
-        <div class="card-controls">
-          <button class="btn btn-sm btn-danger" id="rustUninstallBtn" type="button" style="display:none" data-i18n="uninstallBtn">Удалить</button>
-          <button class="switch on" id="rustToggle" type="button" aria-pressed="true"></button>
-        </div>
-      </div>
-      <div>
-        <div class="path-label">
-          <span data-i18n="rustPathLabel">Папка rust-addons для установки custom-theme</span>
-          <span id="rustRunningWarn" style="color:var(--amber);display:none" data-i18n="rustRunning">antigravity-rust запущен (понадобится перезапуск)</span>
         </div>
         <div class="path-row">
           <input class="path-input" id="rustAddonsInput" type="text" />
           <button class="btn" id="rustBrowseDirBtn" type="button" data-i18n="browse">Обзор...</button>
+          <button class="btn btn-danger" id="rustUninstallBtn" type="button" style="display:none" data-i18n="uninstallShort">Удалить</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:var(--muted)">
+          <span id="rustExeLabel">antigravity-rust.exe: —</span>
+          <button class="btn btn-sm" id="rustBrowseExeBtn" type="button" data-i18n="pickExe">Указать .exe...</button>
         </div>
       </div>
-      <div class="sub-info">
-        <div class="sub-path">
-          <span id="rustExeStatus">antigravity-rust.exe: ...</span>
-          <span class="mono-dim" id="rustExePath"></span>
-        </div>
-        <button class="btn btn-sm" id="rustBrowseExeBtn" type="button" data-i18n="pickRustExe">Указать .exe...</button>
+
+      <div style="display:flex;justify-content:flex-end">
+        <button class="btn btn-primary" id="pathsApplyBtn" type="button" data-i18n="applyBtn">Применить выбранное</button>
       </div>
-    </div>
+    </section>
 
-    <!-- Live Log -->
-    <div class="log-box" id="logBox"></div>
-  </div>
+    <!-- TAB 3: Settings -->
+    <section class="tab" id="tab-settings">
+      <div class="set-row">
+        <div>
+          <div style="font-weight:600" data-i18n="setLangTitle">Язык интерфейса</div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="setLangSub">Язык окна установщика</div>
+        </div>
+        <div class="seg">
+          <button class="seg-btn active" id="langRu" type="button">Русский</button>
+          <button class="seg-btn" id="langEn" type="button">English</button>
+        </div>
+      </div>
 
-  <!-- Action Bar -->
-  <div class="actions">
-    <div class="actions-left">
-      <label class="check-opt" title="Удалить общие скрипты в ~/.gemini/config/theme, сохранив ваши модели и переводы">
-        <input type="checkbox" id="cleanSharedCheck" />
-        <span data-i18n="cleanSharedLabel">При удалении чистить ~/.gemini/config/theme</span>
-      </label>
-    </div>
-    <div class="actions-right">
-      <button class="btn btn-danger btn-danger-lg" id="uninstallAllBtn" type="button" style="display:none" data-i18n="uninstallSelected">Удалить установленное</button>
-      <button class="btn btn-primary" id="installBtn" type="button" data-i18n="installBtn">Установить / Обновить</button>
-    </div>
-  </div>
+      <div class="set-row">
+        <div>
+          <div style="font-weight:600" data-i18n="setThemeTitle">Тема оформления</div>
+          <div style="font-size:12px;color:var(--muted)" data-i18n="setThemeSub">Тёмный или светлый интерфейс</div>
+        </div>
+        <div class="seg">
+          <button class="seg-btn active" id="setDarkBtn" type="button" data-i18n="themeDark">Тёмная</button>
+          <button class="seg-btn" id="setLightBtn" type="button" data-i18n="themeLight">Светлая</button>
+        </div>
+      </div>
 
-  <div class="footer-meta">
-    <span>Original Author: Rodion224 · License: GNU GPL v3.0</span>
-    <span id="sharedDirInfo">~/.gemini/config/theme</span>
-  </div>
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="card-name" data-i18n="setUpdTitle">Обновления установщика</div>
+            <div class="card-type" id="setUpdStatus">...</div>
+          </div>
+          <button class="btn btn-sm" id="checkUpdBtn" type="button" data-i18n="checkUpdBtn">Проверить</button>
+        </div>
+        <div id="setUpdActions" style="display:none;gap:8px;align-items:center">
+          <button class="btn btn-sm" id="setOpenRelBtn" type="button" data-i18n="openRelease">Открыть релиз</button>
+          <button class="btn btn-sm btn-mint" id="setDoUpdBtn" type="button"></button>
+        </div>
+      </div>
+
+      <div class="set-row">
+        <div>
+          <div style="font-weight:600" data-i18n="cleanSharedLabel">Удалять общие скрипты при полном удалении</div>
+          <div style="font-size:12px;color:var(--muted)" id="sharedDirInfo">~/.gemini/config/theme (model_names.json сохраняется)</div>
+        </div>
+        <button class="switch" id="cleanSharedToggle" type="button"></button>
+      </div>
+    </section>
+
+    <!-- TAB 4: Log -->
+    <section class="tab" id="tab-log">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <span style="font-size:12.5px;color:var(--muted)" data-i18n="logHint">Подробный журнал операций патчера</span>
+        <button class="btn btn-sm" id="copyLogBtn" type="button" data-i18n="copyLog">Копировать журнал</button>
+      </div>
+      <div class="log-box" id="logBox"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-left">
+      <span class="dot" id="botDot"></span>
+      <span id="botStatus">...</span>
+    </div>
+    <span>GNU GPL v3.0 · Original Author: Rodion224</span>
+  </footer>
 </div>
 
 <!-- Confirmation Modal -->
@@ -753,96 +869,169 @@
 (function() {
   const TEXT = {
     ru: {
-      appTitle: 'Antigravity Custom Theme',
-      appSub: 'Установщик кастомной темы, моделей, локализации и экспорта чатов',
-      rescan: 'Обновить',
+      tabHome: 'Главная',
+      tabPaths: 'Клиенты и пути',
+      tabSettings: 'Настройки',
+      tabLog: 'Журнал',
+      installBtn: 'Установить / Обновить',
+      uninstallAll: 'Удалить везде',
+      uninstallShort: 'Удалить',
+      elName: 'Обычный Antigravity (Electron)',
+      changePath: 'Указать путь',
+      openRelease: 'Открыть релиз',
       themeRepoKicker: 'Репозиторий кастомной темы',
       rustRepoKicker: 'Antigravity на Rust (от Cheburektt)',
-      elTitle: 'Обычный Antigravity (Electron)',
-      elDesc: 'Патчит app.asar (с автоматическим бэкапом и пересчётом SHA-256)',
-      elPathLabel: 'Путь к app.asar (или выберите Antigravity.exe / папку)',
-      elRunning: 'Antigravity.exe запущен',
-      rustDesc: 'Нативный аддон с theme-sidecar.exe (загружается клиентом из rust-addons)',
-      rustPathLabel: 'Папка rust-addons (или папка аддона custom-theme)',
-      rustRunning: 'antigravity-rust запущен (понадобится перезапуск)',
-      pickRustExe: 'Указать .exe...',
+      rescan: 'Найти автоматически',
+      elPathHint: 'Укажите app.asar, Antigravity.exe или папку установки',
+      rustPathHint: 'Папка rust-addons (куда устанавливается custom-theme)',
       browse: 'Обзор...',
-      uninstallBtn: 'Удалить',
-      cleanSharedLabel: 'При удалении также чистить скрипты (сохранив модели)',
-      uninstallSelected: 'Удалить аддон',
-      installBtn: 'Установить / Обновить',
-      installingBtn: 'Выполняется...',
+      pickExe: 'Указать .exe...',
+      applyBtn: 'Применить выбранное',
+      setLangTitle: 'Язык интерфейса',
+      setLangSub: 'Язык окна установщика',
+      setThemeTitle: 'Тема оформления',
+      setThemeSub: 'Тёмный или светлый интерфейс',
+      themeDark: 'Тёмная',
+      themeLight: 'Светлая',
+      setUpdTitle: 'Обновления установщика',
+      checkUpdBtn: 'Проверить',
+      cleanSharedLabel: 'Удалять общие скрипты при полном удалении',
+      logHint: 'Подробный журнал операций патчера',
+      copyLog: 'Копировать журнал',
+      copied: 'Скопировано!',
       cancel: 'Отмена',
       confirm: 'Продолжить',
-      badgeInstalled: 'Патч установлен',
-      badgeRustInstalled: 'Аддон установлен',
-      badgeReady: 'Найден · готов',
-      badgeMissing: 'Не найден — укажите путь',
-      badgeRustClientMissing: 'Exe не найден (установка доступна)',
-      backupYes: 'Резервная копия app.asar.backup найдена',
-      backupNo: 'Бэкап будет создан автоматически при первом патче',
-      exeFound: 'Клиент найден:',
-      exeNotFound: 'antigravity-rust.exe не найден автоматически (можно указать вручную)',
+      badgePatched: 'Установлено',
+      badgeRustOk: 'Установлено',
+      badgeReady: 'Найден',
+      badgeMissing: 'Не найден',
+      heroAllOkKicker: '● Всё активно',
+      heroAllOkTitle: 'Кастомная тема установлена',
+      heroAllOkSub: 'Оба обнаруженных клиента пропатчены и готовы к работе.',
+      heroPartKicker: '● Частично установлено',
+      heroPartTitle: 'Установлено не везде',
+      heroPartSub: 'Вы можете обновить или доустановить тему на второй клиент.',
+      heroReadyKicker: '● Готов к установке',
+      heroReadyTitle: 'Установите кастомную тему',
+      heroReadySub: 'Выберите нужные версии ниже и нажмите «Установить / Обновить».',
+      updChecking: 'Проверка обновлений на GitHub...',
+      updLatest: 'У вас уже скачана самая последняя версия',
+      updFound: 'Найдено обновление',
+      updFail: 'Не удалось проверить обновления (нет связи с GitHub)',
+      updBtnTop: 'Обновить до v',
+      updBtnSet: 'Установить v',
+      botActive: 'Тема активна',
+      botNone: 'Не установлено',
       confirmCloseTitle: 'Закрыть Antigravity.exe?',
-      confirmCloseBody: 'Для изменения app.asar нужно закрыть запущенный Antigravity.exe. Закрыть его автоматически и продолжить?',
+      confirmCloseBody: 'Antigravity.exe запущен и блокирует app.asar. Закрыть его автоматически и продолжить?',
       confirmUninstallTitle: 'Подтвердите удаление',
       confirmUninstallEl: 'Откатить патч обычного Antigravity (Electron) к оригиналу?',
       confirmUninstallRust: 'Удалить аддон custom-theme для Cheburektt/antigravity-rust?',
-      confirmUninstallBoth: 'Удалить установленную кастомную тему и откатить патчи? (Ваши переименования моделей и кэш перевода останутся в безопасности.)',
-      readyLog: 'Готов к работе. Выберите нужные версии и нажмите «Установить / Обновить».',
-      noneSelected: 'Выберите хотя бы одну версию (переключатели справа на карточках).',
+      confirmUninstallBoth: 'Удалить установленную кастомную тему и откатить патчи?\n(Ваши переименования моделей и кэш переводов сохранятся.)',
+      confirmUpdateTitle: 'Обновить установщик?',
+      working: 'Выполняется...',
+      noneSelected: 'Выберите хотя бы одну версию для установки.',
+      readyLog: 'Установщик готов к работе.',
     },
     en: {
-      appTitle: 'Antigravity Custom Theme',
-      appSub: 'Installer for custom theme, virtual models, localization & chat exporter',
-      rescan: 'Refresh',
+      tabHome: 'Home',
+      tabPaths: 'Clients & Paths',
+      tabSettings: 'Settings',
+      tabLog: 'Log',
+      installBtn: 'Install / Update',
+      uninstallAll: 'Uninstall All',
+      uninstallShort: 'Uninstall',
+      elName: 'Official Antigravity (Electron)',
+      changePath: 'Set path',
+      openRelease: 'Open Release',
       themeRepoKicker: 'Custom Theme Repository',
       rustRepoKicker: 'Antigravity in Rust (by Cheburektt)',
-      elTitle: 'Official Antigravity (Electron)',
-      elDesc: 'Patches app.asar cleanly (auto backup & SHA-256 integrity recalculation)',
-      elPathLabel: 'Path to app.asar (or select Antigravity.exe / install folder)',
-      elRunning: 'Antigravity.exe is running',
-      rustDesc: 'Native addon with theme-sidecar.exe (loaded from rust-addons)',
-      rustPathLabel: 'rust-addons folder (for custom-theme addon)',
-      rustRunning: 'antigravity-rust is running (restart needed after changes)',
-      pickRustExe: 'Locate .exe...',
+      rescan: 'Auto-detect',
+      elPathHint: 'Select app.asar, Antigravity.exe, or installation folder',
+      rustPathHint: 'rust-addons folder (where custom-theme is installed)',
       browse: 'Browse...',
-      uninstallBtn: 'Uninstall',
-      cleanSharedLabel: 'Also remove shared scripts on uninstall (keeps models & i18n)',
-      uninstallSelected: 'Uninstall Addon',
-      installBtn: 'Install / Update',
-      installingBtn: 'Working...',
+      pickExe: 'Locate .exe...',
+      applyBtn: 'Apply Selected',
+      setLangTitle: 'Interface Language',
+      setLangSub: 'Installer window language',
+      setThemeTitle: 'Appearance Theme',
+      setThemeSub: 'Dark or light mode',
+      themeDark: 'Dark',
+      themeLight: 'Light',
+      setUpdTitle: 'Installer Updates',
+      checkUpdBtn: 'Check',
+      cleanSharedLabel: 'Remove shared scripts on full uninstall',
+      logHint: 'Detailed patcher operation log',
+      copyLog: 'Copy log',
+      copied: 'Copied!',
       cancel: 'Cancel',
       confirm: 'Continue',
-      badgeInstalled: 'Patched',
-      badgeRustInstalled: 'Installed',
-      badgeReady: 'Found · Ready',
-      badgeMissing: 'Not found — choose path',
-      badgeRustClientMissing: 'Exe not auto-detected (folder ready)',
-      backupYes: 'Backup app.asar.backup present',
-      backupNo: 'Backup will be created automatically on first patch',
-      exeFound: 'Client found:',
-      exeNotFound: 'antigravity-rust.exe not auto-detected (optional)',
+      badgePatched: 'Installed',
+      badgeRustOk: 'Installed',
+      badgeReady: 'Detected',
+      badgeMissing: 'Not found',
+      heroAllOkKicker: '● Active',
+      heroAllOkTitle: 'Custom Theme Installed',
+      heroAllOkSub: 'Detected client(s) are patched and ready.',
+      heroPartKicker: '● Partially Installed',
+      heroPartTitle: 'Installed on one client',
+      heroPartSub: 'You can install or update the remaining client below.',
+      heroReadyKicker: '● Ready',
+      heroReadyTitle: 'Install Custom Theme',
+      heroReadySub: 'Pick target clients below and click "Install / Update".',
+      updChecking: 'Checking GitHub Releases...',
+      updLatest: 'You already have the latest version',
+      updFound: 'Update found',
+      updFail: 'Could not check for updates (offline / GitHub unreachable)',
+      updBtnTop: 'Update to v',
+      updBtnSet: 'Update to v',
+      botActive: 'Theme active',
+      botNone: 'Not installed',
       confirmCloseTitle: 'Close Antigravity.exe?',
-      confirmCloseBody: 'Antigravity.exe is currently running and locks app.asar. Close it automatically and proceed?',
+      confirmCloseBody: 'Antigravity.exe is running and locks app.asar. Close it automatically and proceed?',
       confirmUninstallTitle: 'Confirm Uninstall',
       confirmUninstallEl: 'Restore Official Antigravity (Electron) app.asar and remove patch?',
       confirmUninstallRust: 'Remove custom-theme addon for Cheburektt/antigravity-rust?',
-      confirmUninstallBoth: 'Remove installed custom theme from clients? (Your model names & translation cache will be kept safe.)',
-      readyLog: 'Ready. Choose target clients and click "Install / Update".',
-      noneSelected: 'Select at least one target client using the toggles.',
+      confirmUninstallBoth: 'Remove installed custom theme from clients?\n(Your custom models and translation cache stay safe.)',
+      confirmUpdateTitle: 'Update Installer?',
+      working: 'Working...',
+      noneSelected: 'Select at least one client first.',
+      readyLog: 'Installer ready.',
     }
   };
 
   let lang = 'ru';
+  let activeTab = 'home';
+  let isLight = false;
   let state = null;
+  let updateInfo = null;
+  let checkingUpd = true;
   let busy = false;
   let pendingConfirm = null;
+  let elEnabled = true;
+  let rustEnabled = true;
+  let cleanShared = false;
 
   const $ = (id) => document.getElementById(id);
+  const t = (k) => (TEXT[lang] && TEXT[lang][k]) || TEXT.en[k] || k;
 
-  function t(key) {
-    return (TEXT[lang] && TEXT[lang][key]) || TEXT.en[key] || key;
+  function post(msg) {
+    if (window.ipc && typeof window.ipc.postMessage === 'function') {
+      window.ipc.postMessage(JSON.stringify(msg));
+    }
+  }
+
+  function setTab(tab) {
+    activeTab = tab;
+    document.querySelectorAll('.nav-pill').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+    document.querySelectorAll('.tab').forEach((p) => p.classList.toggle('active', p.id === 'tab-' + tab));
+  }
+
+  function applyTheme() {
+    document.body.classList.toggle('light', isLight);
+    $('setDarkBtn').classList.toggle('active', !isLight);
+    $('setLightBtn').classList.toggle('active', isLight);
+    post({ cmd: 'setTheme', dark: !isLight });
   }
 
   function applyLang() {
@@ -852,42 +1041,30 @@
     });
     $('langRu').classList.toggle('active', lang === 'ru');
     $('langEn').classList.toggle('active', lang === 'en');
+    $('topLangBtn').textContent = lang === 'ru' ? 'RU' : 'EN';
     renderState();
+    renderUpdateUi();
   }
 
-  function post(msg) {
-    if (window.ipc && typeof window.ipc.postMessage === 'function') {
-      window.ipc.postMessage(JSON.stringify(msg));
-    }
-  }
-
-  function appendLog(text, level = 'info') {
+  function appendLog(msg, level = 'info') {
     const box = $('logBox');
     const div = document.createElement('div');
     div.className = 'log-line ' + level;
-    div.textContent = text;
+    div.textContent = msg;
     box.appendChild(div);
     box.scrollTop = box.scrollHeight;
-  }
-
-  function clearLog() {
-    $('logBox').innerHTML = '';
   }
 
   function showConfirm(title, body, danger, onOk) {
     $('modalTitle').textContent = title;
     $('modalBody').textContent = body;
     const btn = $('modalConfirm');
-    btn.className = danger ? 'btn btn-danger btn-danger-lg' : 'btn btn-primary';
+    btn.className = danger ? 'btn btn-danger' : 'btn btn-primary';
     btn.textContent = t('confirm');
     pendingConfirm = onOk;
     $('confirmModal').classList.add('open');
   }
-
-  $('modalCancel').addEventListener('click', () => {
-    pendingConfirm = null;
-    $('confirmModal').classList.remove('open');
-  });
+  $('modalCancel').addEventListener('click', () => { pendingConfirm = null; $('confirmModal').classList.remove('open'); });
   $('modalConfirm').addEventListener('click', () => {
     const fn = pendingConfirm;
     pendingConfirm = null;
@@ -895,170 +1072,274 @@
     if (fn) fn();
   });
 
-  function setToggle(el, on) {
-    el.classList.toggle('on', !!on);
-    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  function renderUpdateUi() {
+    const topBtn = $('topUpdateBtn');
+    const sTxt = $('setUpdStatus');
+    const sAct = $('setUpdActions');
+    const sDo = $('setDoUpdBtn');
+
+    if (checkingUpd) {
+      topBtn.style.display = 'none';
+      sTxt.textContent = t('updChecking');
+      sAct.style.display = 'none';
+      return;
+    }
+
+    if (!updateInfo) return;
+
+    if (updateInfo.hasUpdate) {
+      topBtn.style.display = 'inline-flex';
+      topBtn.textContent = `${t('updBtnTop')}${updateInfo.latestVersion}`;
+      sTxt.textContent = `${t('updFound')}: v${updateInfo.latestVersion}`;
+      sAct.style.display = 'flex';
+      sDo.style.display = updateInfo.downloadUrl ? 'inline-flex' : 'none';
+      sDo.textContent = `${t('updBtnSet')}${updateInfo.latestVersion}`;
+    } else if (updateInfo.error) {
+      topBtn.style.display = 'none';
+      sTxt.textContent = t('updFail');
+      sAct.style.display = 'none';
+    } else {
+      topBtn.style.display = 'none';
+      sTxt.textContent = `✓ ${t('updLatest')} (v${updateInfo.currentVersion})`;
+      sAct.style.display = 'none';
+    }
   }
 
   function renderState() {
     if (!state) return;
-    $('verPill').textContent = 'v' + state.version;
-    $('sharedDirInfo').textContent = state.sharedDir || '~/.gemini/config/theme';
+    $('verTag').textContent = 'v' + state.version;
+    $('sharedDirInfo').textContent = `${state.sharedDir || '~/.gemini/config/theme'} (model_names.json preserved)`;
 
-    // Electron
-    if (document.activeElement !== $('elPathInput')) {
-      $('elPathInput').value = state.electron.asarPath || '';
-    }
-    const elBadge = $('elBadge');
-    if (state.electron.patched) {
-      elBadge.className = 'badge installed';
-      elBadge.textContent = t('badgeInstalled');
-    } else if (state.electron.exists) {
-      elBadge.className = 'badge ready';
-      elBadge.textContent = t('badgeReady');
+    if (document.activeElement !== $('elPathInput')) $('elPathInput').value = state.electron.asarPath || '';
+    if (document.activeElement !== $('rustAddonsInput')) $('rustAddonsInput').value = state.rust.addonsRoot || '';
+
+    [$('homeElToggle'), $('pathElToggle')].forEach((sw) => sw.classList.toggle('on', elEnabled));
+    [$('homeRustToggle'), $('pathRustToggle')].forEach((sw) => sw.classList.toggle('on', rustEnabled));
+    $('cleanSharedToggle').classList.toggle('on', cleanShared);
+
+    // Electron badges
+    const elOk = state.electron.patched;
+    const elFound = state.electron.exists;
+    const elBadgeCls = 'badge ' + (elOk ? 'ok' : elFound ? 'ready' : 'missing');
+    const elBadgeTxt = elOk ? t('badgePatched') : elFound ? t('badgeReady') : t('badgeMissing');
+    $('homeElBadge').className = elBadgeCls;
+    $('homeElBadge').textContent = elBadgeTxt;
+    $('pathElBadge').className = elBadgeCls;
+    $('pathElBadge').textContent = elBadgeTxt;
+    $('homeElPath').textContent = state.electron.asarPath || t('badgeMissing');
+
+    // Rust badges
+    const rustOk = state.rust.installed;
+    const rustVer = state.rust.installedVersion ? ` v${state.rust.installedVersion}` : '';
+    const rBadgeCls = 'badge ' + (rustOk ? 'ok' : state.rust.clientFound ? 'ready' : 'missing');
+    const rBadgeTxt = rustOk ? `${t('badgeRustOk')}${rustVer}` : state.rust.clientFound ? t('badgeReady') : t('badgeMissing');
+    $('homeRustBadge').className = rBadgeCls;
+    $('homeRustBadge').textContent = rBadgeTxt;
+    $('pathRustBadge').className = rBadgeCls;
+    $('pathRustBadge').textContent = rBadgeTxt;
+    $('homeRustPath').textContent = state.rust.addonsRoot || '';
+    $('rustExeLabel').textContent = state.rust.exePath
+      ? `antigravity-rust.exe: ${state.rust.exePath}`
+      : 'antigravity-rust.exe: —';
+
+    const cnt = (elFound ? 1 : 0) + (state.rust.clientFound ? 1 : 0);
+    $('pathsDetectedTxt').textContent = lang === 'ru' ? `Найдено клиентов: ${cnt} из 2` : `Detected clients: ${cnt} of 2`;
+
+    const elCanDel = elOk || state.electron.hasBackup;
+    $('homeElDelBtn').style.display = elCanDel ? 'inline-flex' : 'none';
+    $('elUninstallBtn').style.display = elCanDel ? 'inline-flex' : 'none';
+    $('homeRustDelBtn').style.display = rustOk ? 'inline-flex' : 'none';
+    $('rustUninstallBtn').style.display = rustOk ? 'inline-flex' : 'none';
+    $('homeUninstallAllBtn').style.display = (elCanDel || rustOk) ? 'inline-flex' : 'none';
+
+    // Hero
+    const allOk = (!elFound || elOk) && rustOk;
+    const anyOk = elOk || rustOk;
+    const hk = $('heroKicker');
+    if (anyOk && allOk) {
+      hk.className = 'hero-kicker';
+      hk.textContent = t('heroAllOkKicker');
+      $('heroTitle').textContent = t('heroAllOkTitle');
+      $('heroSub').textContent = t('heroAllOkSub');
+    } else if (anyOk) {
+      hk.className = 'hero-kicker warn';
+      hk.textContent = t('heroPartKicker');
+      $('heroTitle').textContent = t('heroPartTitle');
+      $('heroSub').textContent = t('heroPartSub');
     } else {
-      elBadge.className = 'badge missing';
-      elBadge.textContent = t('badgeMissing');
+      hk.className = 'hero-kicker idle';
+      hk.textContent = t('heroReadyKicker');
+      $('heroTitle').textContent = t('heroReadyTitle');
+      $('heroSub').textContent = t('heroReadySub');
     }
-    $('elRunningWarn').style.display = state.electron.running ? 'inline' : 'none';
-    $('elUninstallBtn').style.display = (state.electron.patched || state.electron.hasBackup) ? 'inline-flex' : 'none';
-    $('elSubInfo').textContent = state.electron.exists
-      ? (state.electron.hasBackup ? t('backupYes') : t('backupNo'))
-      : '';
 
-    // Rust
-    if (document.activeElement !== $('rustAddonsInput')) {
-      $('rustAddonsInput').value = state.rust.addonsRoot || '';
-    }
-    const rustBadge = $('rustBadge');
-    if (state.rust.installed) {
-      rustBadge.className = 'badge installed';
-      rustBadge.textContent = state.rust.installedVersion
-        ? `${t('badgeRustInstalled')} (v${state.rust.installedVersion})`
-        : t('badgeRustInstalled');
-    } else if (state.rust.clientFound) {
-      rustBadge.className = 'badge ready';
-      rustBadge.textContent = t('badgeReady');
+    // Bottom dot
+    const botDot = $('botDot');
+    if (anyOk) {
+      botDot.className = 'dot ok';
+      const arr = [];
+      if (elOk) arr.push('Electron');
+      if (rustOk) arr.push('Rust');
+      $('botStatus').textContent = `${t('botActive')} (${arr.join(' + ')})`;
     } else {
-      rustBadge.className = 'badge missing';
-      rustBadge.textContent = t('badgeRustClientMissing');
+      botDot.className = 'dot';
+      $('botStatus').textContent = t('botNone');
     }
-    $('rustRunningWarn').style.display = state.rust.running ? 'inline' : 'none';
-    $('rustUninstallBtn').style.display = state.rust.installed ? 'inline-flex' : 'none';
-    $('rustExeStatus').textContent = state.rust.clientFound ? t('exeFound') : t('exeNotFound');
-    $('rustExePath').textContent = state.rust.exePath || '';
 
-    const anyInstalled = state.electron.patched || state.electron.hasBackup || state.rust.installed;
-    $('uninstallAllBtn').style.display = anyInstalled ? 'inline-flex' : 'none';
-
-    const elOn = $('elToggle').classList.contains('on');
-    const rustOn = $('rustToggle').classList.contains('on');
-    $('electronCard').classList.toggle('selected', elOn);
-    $('rustCard').classList.toggle('selected', rustOn);
-
-    $('installBtn').disabled = busy;
-    $('installBtn').textContent = busy ? t('installingBtn') : t('installBtn');
-    $('uninstallAllBtn').disabled = busy;
-    $('elUninstallBtn').disabled = busy;
-    $('rustUninstallBtn').disabled = busy;
-    $('rescanBtn').disabled = busy;
+    $('homeInstallBtn').disabled = busy;
+    $('pathsApplyBtn').disabled = busy;
+    $('homeInstallBtn').textContent = busy ? t('working') : t('installBtn');
+    $('pathsApplyBtn').textContent = busy ? t('working') : t('applyBtn');
   }
 
-  function runInstall(forceCloseElectron) {
-    const doElectron = $('elToggle').classList.contains('on');
-    const doRust = $('rustToggle').classList.contains('on');
-    if (!doElectron && !doRust) {
+  function runInstall(forceCloseEl) {
+    if (!elEnabled && !rustEnabled) {
       appendLog('[INFO] ' + t('noneSelected'), 'warn');
+      setTab('log');
       return;
     }
-    if (doElectron && state && state.electron.running && !forceCloseElectron) {
+    if (elEnabled && state && state.electron.running && !forceCloseEl) {
       showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), false, () => runInstall(true));
       return;
     }
     busy = true;
-    clearLog();
     renderState();
     post({
       cmd: 'install',
-      electron: doElectron,
-      rust: doRust,
+      electron: elEnabled,
+      rust: rustEnabled,
       asarPath: $('elPathInput').value.trim(),
       rustAddonsRoot: $('rustAddonsInput').value.trim(),
-      closeRunningElectron: !!forceCloseElectron,
+      closeRunningElectron: !!forceCloseEl,
     });
   }
 
-  function runUninstall(doElectron, doRust, forceCloseElectron) {
-    if (doElectron && state && state.electron.running && !forceCloseElectron) {
-      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), true, () => runUninstall(doElectron, doRust, true));
+  function runUninstall(doEl, doRust, forceCloseEl) {
+    if (doEl && state && state.electron.running && !forceCloseEl) {
+      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), true, () => runUninstall(doEl, doRust, true));
       return;
     }
     busy = true;
-    clearLog();
     renderState();
     post({
       cmd: 'uninstall',
-      electron: doElectron,
+      electron: doEl,
       rust: doRust,
       asarPath: $('elPathInput').value.trim(),
       rustAddonsRoot: $('rustAddonsInput').value.trim(),
-      cleanShared: $('cleanSharedCheck').checked,
-      closeRunningElectron: !!forceCloseElectron,
+      cleanShared,
+      closeRunningElectron: !!forceCloseEl,
     });
   }
 
-  $('langRu').addEventListener('click', () => { lang = 'ru'; applyLang(); });
-  $('langEn').addEventListener('click', () => { lang = 'en'; applyLang(); });
+  function openLatestRelease() {
+    const url = (updateInfo && updateInfo.releaseUrl) || 'https://github.com/Rodion224/Antigravity-Custom-Theme/releases';
+    post({ cmd: 'openUrl', url });
+  }
+
+  function triggerSelfUpdate() {
+    if (!updateInfo || !updateInfo.hasUpdate) return;
+    if (!updateInfo.downloadUrl) {
+      openLatestRelease();
+      return;
+    }
+    const body = (updateInfo.notes ? updateInfo.notes + '\n\n' : '') + `v${updateInfo.currentVersion} → v${updateInfo.latestVersion}`;
+    showConfirm(t('confirmUpdateTitle'), body, false, () => {
+      busy = true;
+      renderState();
+      setTab('log');
+      post({ cmd: 'selfUpdate', url: updateInfo.downloadUrl });
+    });
+  }
+
+  document.querySelectorAll('.nav-pill').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
+  $('homeElPathsBtn').addEventListener('click', () => setTab('paths'));
+  $('homeRustPathsBtn').addEventListener('click', () => setTab('paths'));
   $('linkThemeRepo').addEventListener('click', () => post({ cmd: 'openUrl', url: 'https://github.com/Rodion224/Antigravity-Custom-Theme' }));
   $('linkRustRepo').addEventListener('click', () => post({ cmd: 'openUrl', url: 'https://github.com/Cheburektt/antigravity-rust' }));
 
-  $('elToggle').addEventListener('click', () => {
-    setToggle($('elToggle'), !$('elToggle').classList.contains('on'));
-    renderState();
-  });
-  $('rustToggle').addEventListener('click', () => {
-    setToggle($('rustToggle'), !$('rustToggle').classList.contains('on'));
-    renderState();
-  });
+  $('themeBtn').addEventListener('click', () => { isLight = !isLight; applyTheme(); });
+  $('setDarkBtn').addEventListener('click', () => { isLight = false; applyTheme(); });
+  $('setLightBtn').addEventListener('click', () => { isLight = true; applyTheme(); });
+  $('langRu').addEventListener('click', () => { lang = 'ru'; applyLang(); post({ cmd: 'setLang', lang }); });
+  $('langEn').addEventListener('click', () => { lang = 'en'; applyLang(); post({ cmd: 'setLang', lang }); });
+  $('topLangBtn').addEventListener('click', () => { lang = lang === 'ru' ? 'en' : 'ru'; applyLang(); post({ cmd: 'setLang', lang }); });
+
+  [$('homeElToggle'), $('pathElToggle')].forEach((sw) => sw.addEventListener('click', () => { elEnabled = !elEnabled; renderState(); }));
+  [$('homeRustToggle'), $('pathRustToggle')].forEach((sw) => sw.addEventListener('click', () => { rustEnabled = !rustEnabled; renderState(); }));
+  $('cleanSharedToggle').addEventListener('click', () => { cleanShared = !cleanShared; renderState(); });
 
   $('elBrowseBtn').addEventListener('click', () => post({ cmd: 'browseElectron', current: $('elPathInput').value.trim() }));
   $('rustBrowseDirBtn').addEventListener('click', () => post({ cmd: 'browseRustDir', current: $('rustAddonsInput').value.trim() }));
   $('rustBrowseExeBtn').addEventListener('click', () => post({ cmd: 'browseRustExe', current: (state && state.rust.exePath) || '' }));
-
   $('elPathInput').addEventListener('change', () => post({ cmd: 'setPaths', asarPath: $('elPathInput').value.trim(), rustAddonsRoot: $('rustAddonsInput').value.trim() }));
   $('rustAddonsInput').addEventListener('change', () => post({ cmd: 'setPaths', asarPath: $('elPathInput').value.trim(), rustAddonsRoot: $('rustAddonsInput').value.trim() }));
   $('rescanBtn').addEventListener('click', () => post({ cmd: 'rescan', asarPath: $('elPathInput').value.trim(), rustAddonsRoot: $('rustAddonsInput').value.trim() }));
 
-  $('installBtn').addEventListener('click', () => runInstall(false));
+  $('homeInstallBtn').addEventListener('click', () => runInstall(false));
+  $('pathsApplyBtn').addEventListener('click', () => runInstall(false));
 
-  $('elUninstallBtn').addEventListener('click', () => {
+  [$('homeElDelBtn'), $('elUninstallBtn')].forEach((b) => b.addEventListener('click', () => {
     showConfirm(t('confirmUninstallTitle'), t('confirmUninstallEl'), true, () => runUninstall(true, false, false));
-  });
-  $('rustUninstallBtn').addEventListener('click', () => {
+  }));
+  [$('homeRustDelBtn'), $('rustUninstallBtn')].forEach((b) => b.addEventListener('click', () => {
     showConfirm(t('confirmUninstallTitle'), t('confirmUninstallRust'), true, () => runUninstall(false, true, false));
-  });
-  $('uninstallAllBtn').addEventListener('click', () => {
+  }));
+  $('homeUninstallAllBtn').addEventListener('click', () => {
     const elInst = !!(state && (state.electron.patched || state.electron.hasBackup));
     const rustInst = !!(state && state.rust.installed);
     showConfirm(t('confirmUninstallTitle'), t('confirmUninstallBoth'), true, () => runUninstall(elInst, rustInst, false));
   });
 
+  $('checkUpdBtn').addEventListener('click', () => {
+    checkingUpd = true;
+    renderUpdateUi();
+    post({ cmd: 'checkUpdates' });
+  });
+  $('setOpenRelBtn').addEventListener('click', openLatestRelease);
+  $('topUpdateBtn').addEventListener('click', triggerSelfUpdate);
+  $('setDoUpdBtn').addEventListener('click', triggerSelfUpdate);
+
+  $('copyLogBtn').addEventListener('click', () => {
+    const txt = Array.from($('logBox').querySelectorAll('.log-line')).map((el) => el.textContent).join('\n');
+    if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+    const prev = $('copyLogBtn').textContent;
+    $('copyLogBtn').textContent = t('copied');
+    setTimeout(() => { $('copyLogBtn').textContent = prev; }, 1200);
+  });
+
   window.__AG_INSTALLER__ = {
     init(initial) {
       if (initial.lang) lang = initial.lang;
+      if (typeof initial.dark === 'boolean') {
+        isLight = !initial.dark;
+        document.body.classList.toggle('light', isLight);
+        $('setDarkBtn').classList.toggle('active', !isLight);
+        $('setLightBtn').classList.toggle('active', isLight);
+      }
       state = initial;
-      // Auto-toggle cards sensibly on first boot: enable found targets, keep both enabled if none found yet
       if (initial.firstBoot) {
-        if (initial.electron.exists || initial.rust.clientFound || initial.rust.installed) {
-          setToggle($('elToggle'), initial.electron.exists);
-          setToggle($('rustToggle'), initial.rust.clientFound || initial.rust.installed || true);
-        }
+        elEnabled = initial.electron.exists;
+        rustEnabled = true;
       }
       applyLang();
       if ($('logBox').children.length === 0) appendLog(t('readyLog'), 'info');
     },
     updateState(next) {
       state = next;
+      renderState();
+    },
+    onUpdateInfo(info) {
+      checkingUpd = false;
+      updateInfo = info;
+      renderUpdateUi();
+      if (info && info.hasUpdate) {
+        appendLog(`[UPDATE] New version available: v${info.latestVersion}`, 'ok');
+      }
+    },
+    onSelfUpdateError(err) {
+      busy = false;
+      appendLog('[ERROR] Self-update: ' + err, 'err');
       renderState();
     },
     log(msg, level) {

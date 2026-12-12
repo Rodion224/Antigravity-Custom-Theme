@@ -1,4 +1,4 @@
-// Antigravity Custom Theme Single-File Installer (GUI + CLI)
+// Antigravity Custom Theme Single-File Installer (GUI + CLI + Auto-Updater)
 // Copyright (C) 2026 Rodion224
 // SPDX-License-Identifier: GPL-3.0-or-later
 
@@ -6,7 +6,7 @@
 
 mod gui;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::env;
@@ -15,9 +15,17 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
+
+#[cfg(windows)]
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
 const HOOK_START: &str = "/* AG_CUSTOM_THEME_HOOK_START */";
 const HOOK_END: &str = "/* AG_CUSTOM_THEME_HOOK_END */";
 const UTILS_ANCHOR: &str = "hubContents.on('did-finish-load', handleDidFinishLoad);";
+const GITHUB_RELEASES_API: &str =
+    "https://api.github.com/repos/Rodion224/Antigravity-Custom-Theme/releases/latest";
 
 const CUSTOM_THEME_JS: &str = include_str!("../../shared/custom_theme.js");
 const EXPORT_CHATS_PY: &str = include_str!("../../shared/export_chats.py");
@@ -57,10 +65,24 @@ pub struct RustStatus {
 pub struct GuiState {
     pub version: String,
     pub lang: String,
+    pub dark: bool,
     pub first_boot: bool,
     pub shared_dir: String,
     pub electron: ElectronStatus,
     pub rust: RustStatus,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct UpdateInfo {
+    pub checked: bool,
+    pub has_update: bool,
+    pub current_version: String,
+    pub latest_version: String,
+    pub release_url: String,
+    pub download_url: String,
+    pub notes: String,
+    pub error: String,
 }
 
 // Minimal zero-dependency FIPS 180-4 SHA-256 for ASAR block integrity.
@@ -138,6 +160,178 @@ mod sha256 {
         }
         hex
     }
+}
+
+pub fn parse_semver(raw: &str) -> Option<(u64, u64, u64)> {
+    let cleaned = raw.trim().trim_start_matches(['v', 'V']);
+    let core = cleaned.split(['-', '+']).next().unwrap_or("");
+    let mut parts = core.split('.');
+    let maj = parts.next()?.parse::<u64>().ok()?;
+    let min = parts.next().unwrap_or("0").parse::<u64>().ok()?;
+    let pat = parts.next().unwrap_or("0").parse::<u64>().ok()?;
+    Some((maj, min, pat))
+}
+
+pub fn is_newer_version(latest: &str, current: &str) -> bool {
+    match (parse_semver(latest), parse_semver(current)) {
+        (Some(l), Some(c)) => l > c,
+        _ => false,
+    }
+}
+
+fn hidden_cmd(prog: &str) -> Command {
+    let mut cmd = Command::new(prog);
+    #[cfg(windows)]
+    cmd.creation_flags(CREATE_NO_WINDOW);
+    cmd
+}
+
+pub fn check_github_update() -> UpdateInfo {
+    let current = env!("CARGO_PKG_VERSION").to_string();
+    let mut out = UpdateInfo {
+        checked: true,
+        has_update: false,
+        current_version: current.clone(),
+        latest_version: String::new(),
+        release_url: "https://github.com/Rodion224/Antigravity-Custom-Theme/releases".to_string(),
+        download_url: String::new(),
+        notes: String::new(),
+        error: String::new(),
+    };
+
+    let res = hidden_cmd("curl.exe")
+        .args([
+            "-fsSL",
+            "--ssl-no-revoke",
+            "--connect-timeout",
+            "3",
+            "--max-time",
+            "6",
+            "-H",
+            "Accept: application/vnd.github+json",
+            "-H",
+            "User-Agent: AntigravityCustomThemeInstaller",
+            GITHUB_RELEASES_API,
+        ])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .output();
+
+    let output = match res {
+        Ok(o) => o,
+        Err(e) => {
+            out.error = format!("curl failed: {e}");
+            return out;
+        }
+    };
+
+    if !output.status.success() {
+        let err = String::from_utf8_lossy(&output.stderr).trim().to_string();
+        out.error = if err.is_empty() {
+            format!("HTTP check failed (code {:?})", output.status.code())
+        } else {
+            err
+        };
+        return out;
+    }
+
+    let Ok(val) = serde_json::from_slice::<Value>(&output.stdout) else {
+        out.error = "Invalid JSON from GitHub Releases".to_string();
+        return out;
+    };
+
+    let tag = val.get("tag_name").and_then(|v| v.as_str()).unwrap_or("").trim();
+    let latest_clean = tag.trim_start_matches(['v', 'V']).to_string();
+    out.latest_version = latest_clean.clone();
+    if let Some(u) = val.get("html_url").and_then(|v| v.as_str()) {
+        out.release_url = u.to_string();
+    }
+    if let Some(body) = val.get("body").and_then(|v| v.as_str()) {
+        out.notes = body.chars().take(600).collect();
+    }
+    if let Some(assets) = val.get("assets").and_then(|v| v.as_array()) {
+        for asset in assets {
+            let name = asset.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            if name.to_ascii_lowercase().ends_with(".exe") {
+                if let Some(dl) = asset.get("browser_download_url").and_then(|v| v.as_str()) {
+                    out.download_url = dl.to_string();
+                    break;
+                }
+            }
+        }
+    }
+
+    out.has_update = !latest_clean.is_empty() && is_newer_version(&latest_clean, &current);
+    out
+}
+
+pub fn download_and_self_update(download_url: &str, log: &mut dyn FnMut(&str, &str)) -> Result<(), String> {
+    if download_url.is_empty() {
+        return Err("Missing installer download URL in release".to_string());
+    }
+    let current_exe = env::current_exe().map_err(|e| format!("Cannot resolve current exe: {e}"))?;
+    let tmp_exe = env::temp_dir().join("AntigravityCustomThemeInstaller_update.exe");
+    let _ = fs::remove_file(&tmp_exe);
+
+    log("info", "[INFO] Downloading latest installer from GitHub Releases...");
+    let status = hidden_cmd("curl.exe")
+        .args([
+            "-fSL",
+            "--ssl-no-revoke",
+            "--connect-timeout",
+            "5",
+            "--max-time",
+            "60",
+            "-A",
+            "AntigravityCustomThemeInstaller",
+            "-o",
+        ])
+        .arg(&tmp_exe)
+        .arg(download_url)
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped())
+        .status()
+        .map_err(|e| format!("Download error: {e}"))?;
+
+    if !status.success() || !tmp_exe.is_file() {
+        return Err("Failed to download update binary".to_string());
+    }
+
+    let meta = fs::metadata(&tmp_exe).map_err(|e| format!("Stat error: {e}"))?;
+    if meta.len() < 400_000 {
+        let _ = fs::remove_file(&tmp_exe);
+        return Err("Downloaded file is too small / invalid".to_string());
+    }
+    let mut head = [0u8; 2];
+    if let Ok(mut f) = fs::File::open(&tmp_exe) {
+        let _ = f.read_exact(&mut head);
+    }
+    if &head != b"MZ" {
+        let _ = fs::remove_file(&tmp_exe);
+        return Err("Downloaded file is not a valid Windows executable".to_string());
+    }
+
+    log("ok", "[OK] Update verified. Applying & restarting...");
+    let script_path = env::temp_dir().join("ag_theme_self_update.cmd");
+    let bat = format!(
+        "@echo off\r\nset /a tries=0\r\n:waitloop\r\ntimeout /t 1 /nobreak >nul\r\nset /a tries+=1\r\nmove /Y \"{}\" \"{}\" >nul 2>&1\r\nif errorlevel 1 (\r\n  if %tries% LSS 12 goto waitloop\r\n  start \"\" \"{}\"\r\n  del \"%~f0\"\r\n  exit /b 1\r\n)\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
+        tmp_exe.display(),
+        current_exe.display(),
+        tmp_exe.display(),
+        current_exe.display()
+    );
+    fs::write(&script_path, bat.as_bytes()).map_err(|e| format!("Write updater script: {e}"))?;
+
+    hidden_cmd("cmd.exe")
+        .args(["/C"])
+        .arg(&script_path)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("Launch updater failed: {e}"))?;
+
+    Ok(())
 }
 
 fn read_le_u32(slice: &[u8]) -> u32 {
@@ -321,6 +515,46 @@ pub fn theme_dir() -> PathBuf {
     user_home().join(".gemini").join("config").join("theme")
 }
 
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct InstallerPrefs {
+    pub dark: bool,
+    pub lang: Option<String>,
+}
+
+impl Default for InstallerPrefs {
+    fn default() -> Self {
+        Self {
+            dark: true,
+            lang: None,
+        }
+    }
+}
+
+pub fn installer_prefs_path() -> PathBuf {
+    user_home()
+        .join(".gemini")
+        .join("config")
+        .join("installer_settings.json")
+}
+
+pub fn load_installer_prefs() -> InstallerPrefs {
+    let path = installer_prefs_path();
+    let Ok(raw) = fs::read_to_string(path) else {
+        return InstallerPrefs::default();
+    };
+    serde_json::from_str::<InstallerPrefs>(&raw).unwrap_or_default()
+}
+
+pub fn save_installer_prefs(prefs: &InstallerPrefs) {
+    let path = installer_prefs_path();
+    if let Some(parent) = path.parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    if let Ok(json_str) = serde_json::to_string_pretty(prefs) {
+        let _ = fs::write(path, json_str);
+    }
+}
+
 pub fn default_rust_addons_root() -> PathBuf {
     user_home().join(".gemini").join("antigravity").join("rust-addons")
 }
@@ -407,7 +641,7 @@ pub fn detect_rust_exe(custom: Option<&Path>) -> Option<PathBuf> {
 
 fn is_process_running(image_name: &str) -> bool {
     let filter = format!("IMAGENAME eq {image_name}");
-    let Ok(out) = Command::new("tasklist")
+    let Ok(out) = hidden_cmd("tasklist")
         .args(["/FI", &filter, "/NH"])
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -420,7 +654,7 @@ fn is_process_running(image_name: &str) -> bool {
 }
 
 fn kill_process(image_name: &str) {
-    let _ = Command::new("taskkill")
+    let _ = hidden_cmd("taskkill")
         .args(["/IM", image_name, "/F"])
         .stdout(Stdio::null())
         .stderr(Stdio::null())
@@ -492,6 +726,7 @@ pub fn build_gui_state(
     GuiState {
         version: env!("CARGO_PKG_VERSION").to_string(),
         lang: lang.to_string(),
+        dark: load_installer_prefs().dark,
         first_boot,
         shared_dir: theme_dir().display().to_string(),
         electron: inspect_electron_status(asar_opt),
@@ -688,13 +923,10 @@ pub fn clean_shared_scripts_with_log(log: &mut dyn FnMut(&str, &str)) {
     }
     for name in ["custom_theme.js", "export_chats.py", "patch_antigravity.py", "apply_patch.cmd"] {
         let p = td.join(name);
-        if p.is_file() {
-            if fs::remove_file(&p).is_ok() {
-                log("info", &format!("[OK] Removed shared script: {}", p.display()));
-            }
+        if p.is_file() && fs::remove_file(&p).is_ok() {
+            log("info", &format!("[OK] Removed shared script: {}", p.display()));
         }
     }
-    // Remove directory only if completely empty (preserves model_names.json / auto_i18n_cache.json)
     if let Ok(mut entries) = fs::read_dir(&td) {
         if entries.next().is_none() {
             let _ = fs::remove_dir(&td);
@@ -779,10 +1011,7 @@ fn run_cli() {
     );
 
     let confirm_close_electron = || -> bool {
-        if !is_process_running("Antigravity.exe") {
-            return true;
-        }
-        if auto_yes {
+        if !is_process_running("Antigravity.exe") || auto_yes {
             return true;
         }
         let ans = prompt_line("[!] Antigravity.exe is running. Close it automatically before modifying app.asar? [Y/n]: ");
@@ -914,6 +1143,14 @@ mod tests {
         assert!(UTILS_HOOK.contains("ag-theme:start-export-job"));
         assert!(PRELOAD_HOOK.contains("__AG_THEME_STORE__"));
         assert!(PRELOAD_HOOK.contains("startExport"));
+    }
+
+    #[test]
+    fn test_semver_compare() {
+        assert!(is_newer_version("v2.1.2", "2.1.1"));
+        assert!(is_newer_version("2.2.0", "2.1.9"));
+        assert!(!is_newer_version("2.1.0", "2.1.0"));
+        assert!(!is_newer_version("v2.0.1", "2.1.0"));
     }
 
     #[test]

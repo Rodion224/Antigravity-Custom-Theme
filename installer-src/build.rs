@@ -1,6 +1,7 @@
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::process::Command;
 
 fn extract_hook(src: &str, name: &str, hook_start: &str, hook_end: &str) -> String {
     let marker = format!("{name} = r\"\"\"");
@@ -14,6 +15,32 @@ fn extract_hook(src: &str, name: &str, hook_start: &str, hook_end: &str) -> Stri
     let raw = &src[body_start..body_start + end_rel];
     raw.replace("__HOOK_START__", hook_start)
         .replace("__HOOK_END__", hook_end)
+}
+
+fn find_rc_exe() -> Option<PathBuf> {
+    if let Ok(path_var) = env::var("PATH") {
+        for dir in env::split_paths(&path_var) {
+            let cand = dir.join("rc.exe");
+            if cand.is_file() {
+                return Some(cand);
+            }
+        }
+    }
+    let kits_bin = Path::new(r"C:\Program Files (x86)\Windows Kits\10\bin");
+    if kits_bin.is_dir() {
+        if let Ok(entries) = fs::read_dir(kits_bin) {
+            let mut dirs: Vec<PathBuf> = entries.flatten().map(|e| e.path()).collect();
+            dirs.sort();
+            dirs.reverse();
+            for d in dirs {
+                let cand = d.join("x64").join("rc.exe");
+                if cand.is_file() {
+                    return Some(cand);
+                }
+            }
+        }
+    }
+    None
 }
 
 fn main() {
@@ -55,6 +82,33 @@ fn main() {
         )
     });
     fs::copy(&sidecar_path, out_dir.join("theme-sidecar.exe")).expect("copy theme-sidecar.exe to OUT_DIR");
+
+    // Embed Windows application icon (.ico -> .res via rc.exe)
+    let ico_path = manifest_dir.join("assets").join("app.ico");
+    println!("cargo:rerun-if-changed={}", ico_path.display());
+    println!(
+        "cargo:rerun-if-changed={}",
+        manifest_dir.join("assets").join("icon_64.rgba").display()
+    );
+    println!("cargo:rerun-if-changed={}", manifest_dir.join("src").join("ui.html").display());
+
+    if ico_path.is_file() {
+        if let Some(rc_exe) = find_rc_exe() {
+            let rc_file = out_dir.join("app.rc");
+            let res_file = out_dir.join("app.res");
+            let escaped = ico_path.to_string_lossy().replace('\\', "\\\\");
+            fs::write(&rc_file, format!("1 ICON \"{escaped}\"\n")).expect("write app.rc");
+            let status = Command::new(rc_exe)
+                .args(["/nologo", "/fo"])
+                .arg(&res_file)
+                .arg(&rc_file)
+                .status()
+                .expect("run rc.exe");
+            if status.success() && res_file.is_file() {
+                println!("cargo:rustc-link-arg-bins={}", res_file.display());
+            }
+        }
+    }
 
     for rel in [
         "shared/custom_theme.js",
