@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Antigravity Custom Theme Installer</title>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #12141a;
+    --surface-hover: #171a22;
+    --surface-2: #0e1015;
+    --border: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+    --text: #f3f4f6;
+    --muted: #9ca3af;
+    --dim: #6b7280;
+    --accent: #a7c080;
+    --blue: #60a5fa;
+    --blue-bg: rgba(96, 165, 250, 0.12);
+    --green: #34d399;
+    --green-bg: rgba(52, 211, 153, 0.12);
+    --amber: #fbbf24;
+    --amber-bg: rgba(251, 191, 36, 0.12);
+    --red: #f87171;
+    --red-bg: rgba(248, 113, 113, 0.12);
+    --btn-primary-bg: #f3f4f6;
+    --btn-primary-fg: #0b0c10;
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    padding: 18px 20px 14px;
+    gap: 14px;
+    background:
+      radial-gradient(640px 220px at 14% -8%, rgba(96, 165, 250, 0.07), transparent 65%),
+      radial-gradient(520px 200px at 88% -6%, rgba(167, 192, 128, 0.06), transparent 65%),
+      var(--bg);
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .logo-box {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(255,255,255,0.02));
+    border: 1px solid var(--border-strong);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .ver-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .lang-switch {
+    display: inline-flex;
+    padding: 2px;
+    border-radius: 9px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+  .lang-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .lang-btn.active {
+    background: rgba(255, 255, 255, 0.11);
+    color: var(--text);
+  }
+  .lang-btn:hover:not(.active) {
+    color: var(--text);
+  }
+
+  /* Repository links strip */
+  .links-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .repo-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .repo-link:hover {
+    background: var(--surface-hover);
+    border-color: var(--border-strong);
+  }
+  .repo-link:active {
+    transform: translateY(0.5px);
+  }
+  .repo-link-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .repo-link-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .repo-link-kicker {
+    font-size: 10.5px;
+    color: var(--dim);
+    font-weight: 500;
+  }
+  .repo-link-name {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ext-ic {
+    color: var(--muted);
+    flex-shrink: 0;
+    transition: color 0.14s ease, transform 0.14s ease;
+  }
+  .repo-link:hover .ext-ic {
+    color: var(--text);
+    transform: translate(1px, -1px);
+  }
+
+  /* Main scrollable cards area */
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .cards::-webkit-scrollbar { width: 6px; }
+  .cards::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: border-color 0.16s ease, background 0.16s ease;
+  }
+  .card.selected {
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .card-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .card-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--text);
+  }
+  .card-title-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card-title-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .card-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .card-desc {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+  }
+  .badge::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .badge.installed { color: var(--green); background: var(--green-bg); border-color: rgba(52, 211, 153, 0.24); }
+  .badge.ready { color: var(--blue); background: var(--blue-bg); border-color: rgba(96, 165, 250, 0.24); }
+  .badge.missing { color: var(--amber); background: var(--amber-bg); border-color: rgba(251, 191, 36, 0.24); }
+
+  .card-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Toggle switch (Antigravity Settings style) */
+  .switch {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+    padding: 0;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #d1d5db;
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.16s ease;
+  }
+  .switch.on {
+    background: var(--btn-primary-bg);
+    border-color: var(--btn-primary-bg);
+  }
+  .switch.on::after {
+    transform: translateX(16px);
+    background: var(--btn-primary-fg);
+  }
+
+  /* Path picker row */
+  .path-label {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .path-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .path-input {
+    flex: 1;
+    min-width: 0;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11.5px;
+    outline: none;
+    user-select: text;
+    transition: border-color 0.14s ease;
+  }
+  .path-input:focus {
+    border-color: rgba(255, 255, 255, 0.28);
+  }
+  .path-input::placeholder {
+    color: var(--dim);
+    font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  }
+
+  .sub-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    color: var(--muted);
+    flex-wrap: wrap;
+  }
+  .sub-path {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .mono-dim {
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    color: var(--dim);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 340px;
+  }
+
+  /* Buttons */
+  .btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 500;
+    border: 1px solid var(--border-strong);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.08s ease;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.22);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(0.5px);
+  }
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .btn-sm {
+    height: 27px;
+    padding: 0 10px;
+    font-size: 11.5px;
+  }
+  .btn-primary {
+    height: 36px;
+    padding: 0 18px;
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    border-color: var(--btn-primary-bg);
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+  .btn-danger {
+    color: var(--red);
+    border-color: rgba(248, 113, 113, 0.28);
+    background: rgba(248, 113, 113, 0.07);
+  }
+  .btn-danger:hover:not(:disabled) {
+    background: rgba(248, 113, 113, 0.15);
+    border-color: rgba(248, 113, 113, 0.48);
+  }
+  .btn-danger-lg {
+    height: 36px;
+    padding: 0 14px;
+  }
+
+  /* Log box */
+  .log-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 9px 11px;
+    height: 114px;
+    overflow-y: auto;
+    font-family: "Cascadia Mono", Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--muted);
+    user-select: text;
+  }
+  .log-box::-webkit-scrollbar { width: 5px; }
+  .log-box::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 999px;
+  }
+  .log-line { white-space: pre-wrap; word-break: break-word; }
+  .log-line.ok { color: var(--green); }
+  .log-line.err { color: var(--red); }
+  .log-line.warn { color: var(--amber); }
+  .log-line.info { color: #cbd5e1; }
+
+  /* Action footer */
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .actions-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .actions-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .check-opt {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11.5px;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .check-opt input {
+    accent-color: #f3f4f6;
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  .footer-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--dim);
+    padding-top: 2px;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+  }
+
+  /* Modal dialog */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 9, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 420px;
+    background: #151820;
+    border: 1px solid var(--border-strong);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-title { font-size: 14.5px; font-weight: 600; color: var(--text); }
+  .modal-body { font-size: 12.5px; color: var(--muted); line-height: 1.5; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <div class="header">
+    <div class="brand">
+      <div class="logo-box" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="agGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#60A5FA"/>
+              <stop offset="48%" stop-color="#34D399"/>
+              <stop offset="100%" stop-color="#A7C080"/>
+            </linearGradient>
+          </defs>
+          <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" fill="url(#agGrad)"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="title-row">
+          <span class="title" data-i18n="appTitle">Antigravity Custom Theme</span>
+          <span class="ver-pill" id="verPill">v2.1.0</span>
+        </div>
+        <div class="subtitle" data-i18n="appSub">Установщик кастомной темы, моделей, локализации и экспорта чатов</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="btn btn-sm" id="rescanBtn" title="Rescan">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+        </svg>
+        <span data-i18n="rescan">Обновить</span>
+      </button>
+      <div class="lang-switch">
+        <button class="lang-btn active" id="langRu" type="button">RU</button>
+        <button class="lang-btn" id="langEn" type="button">EN</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Repository Links -->
+  <div class="links-bar">
+    <button class="repo-link" id="linkThemeRepo" type="button">
+      <div class="repo-link-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:#d1d5db;flex-shrink:0">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+        </svg>
+        <div class="repo-link-meta">
+          <span class="repo-link-kicker" data-i18n="themeRepoKicker">Репозиторий кастомной темы</span>
+          <span class="repo-link-name">Rodion224/Antigravity-Custom-Theme</span>
+        </div>
+      </div>
+      <svg class="ext-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+    </button>
+    <button class="repo-link" id="linkRustRepo" type="button">
+      <div class="repo-link-left">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="color:#d1d5db;flex-shrink:0">
+          <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/>
+        </svg>
+        <div class="repo-link-meta">
+          <span class="repo-link-kicker" data-i18n="rustRepoKicker">Antigravity на Rust (от Cheburektt)</span>
+          <span class="repo-link-name">Cheburektt/antigravity-rust</span>
+        </div>
+      </div>
+      <svg class="ext-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Target Cards -->
+  <div class="cards">
+    <!-- Electron Card -->
+    <div class="card selected" id="electronCard">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/>
+            </svg>
+          </div>
+          <div class="card-title-col">
+            <div class="card-title-line">
+              <span class="card-name" data-i18n="elTitle">Обычный Antigravity (Electron)</span>
+              <span class="badge missing" id="elBadge">Не найден</span>
+            </div>
+            <div class="card-desc" data-i18n="elDesc">Патчит app.asar (с автоматическим бэкапом и пересчётом SHA-256)</div>
+          </div>
+        </div>
+        <div class="card-controls">
+          <button class="btn btn-sm btn-danger" id="elUninstallBtn" type="button" style="display:none" data-i18n="uninstallBtn">Удалить</button>
+          <button class="switch on" id="elToggle" type="button" aria-pressed="true"></button>
+        </div>
+      </div>
+      <div>
+        <div class="path-label">
+          <span data-i18n="elPathLabel">Путь к app.asar (или Antigravity.exe / папке установки)</span>
+          <span id="elRunningWarn" style="color:var(--amber);display:none" data-i18n="elRunning">Antigravity.exe запущен</span>
+        </div>
+        <div class="path-row">
+          <input class="path-input" id="elPathInput" type="text" placeholder="C:\Users\...\Programs\Antigravity\resources\app.asar" />
+          <button class="btn" id="elBrowseBtn" type="button" data-i18n="browse">Обзор...</button>
+        </div>
+      </div>
+      <div class="sub-info" id="elSubInfo"></div>
+    </div>
+
+    <!-- Rust Card -->
+    <div class="card selected" id="rustCard">
+      <div class="card-head">
+        <div class="card-title-wrap">
+          <div class="card-icon">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L2 7l10 5 10-5-10-5Z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div class="card-title-col">
+            <div class="card-title-line">
+              <span class="card-name">Cheburektt/antigravity-rust</span>
+              <span class="badge ready" id="rustBadge">Готов</span>
+            </div>
+            <div class="card-desc" data-i18n="rustDesc">Нативный аддон с theme-sidecar.exe (загружается клиентом из rust-addons)</div>
+          </div>
+        </div>
+        <div class="card-controls">
+          <button class="btn btn-sm btn-danger" id="rustUninstallBtn" type="button" style="display:none" data-i18n="uninstallBtn">Удалить</button>
+          <button class="switch on" id="rustToggle" type="button" aria-pressed="true"></button>
+        </div>
+      </div>
+      <div>
+        <div class="path-label">
+          <span data-i18n="rustPathLabel">Папка rust-addons для установки custom-theme</span>
+          <span id="rustRunningWarn" style="color:var(--amber);display:none" data-i18n="rustRunning">antigravity-rust запущен (понадобится перезапуск)</span>
+        </div>
+        <div class="path-row">
+          <input class="path-input" id="rustAddonsInput" type="text" />
+          <button class="btn" id="rustBrowseDirBtn" type="button" data-i18n="browse">Обзор...</button>
+        </div>
+      </div>
+      <div class="sub-info">
+        <div class="sub-path">
+          <span id="rustExeStatus">antigravity-rust.exe: ...</span>
+          <span class="mono-dim" id="rustExePath"></span>
+        </div>
+        <button class="btn btn-sm" id="rustBrowseExeBtn" type="button" data-i18n="pickRustExe">Указать .exe...</button>
+      </div>
+    </div>
+
+    <!-- Live Log -->
+    <div class="log-box" id="logBox"></div>
+  </div>
+
+  <!-- Action Bar -->
+  <div class="actions">
+    <div class="actions-left">
+      <label class="check-opt" title="Удалить общие скрипты в ~/.gemini/config/theme, сохранив ваши модели и переводы">
+        <input type="checkbox" id="cleanSharedCheck" />
+        <span data-i18n="cleanSharedLabel">При удалении чистить ~/.gemini/config/theme</span>
+      </label>
+    </div>
+    <div class="actions-right">
+      <button class="btn btn-danger btn-danger-lg" id="uninstallAllBtn" type="button" style="display:none" data-i18n="uninstallSelected">Удалить установленное</button>
+      <button class="btn btn-primary" id="installBtn" type="button" data-i18n="installBtn">Установить / Обновить</button>
+    </div>
+  </div>
+
+  <div class="footer-meta">
+    <span>Original Author: Rodion224 · License: GNU GPL v3.0</span>
+    <span id="sharedDirInfo">~/.gemini/config/theme</span>
+  </div>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-backdrop" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" id="modalCancel" type="button" data-i18n="cancel">Отмена</button>
+      <button class="btn btn-primary" id="modalConfirm" type="button" data-i18n="confirm">Продолжить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const TEXT = {
+    ru: {
+      appTitle: 'Antigravity Custom Theme',
+      appSub: 'Установщик кастомной темы, моделей, локализации и экспорта чатов',
+      rescan: 'Обновить',
+      themeRepoKicker: 'Репозиторий кастомной темы',
+      rustRepoKicker: 'Antigravity на Rust (от Cheburektt)',
+      elTitle: 'Обычный Antigravity (Electron)',
+      elDesc: 'Патчит app.asar (с автоматическим бэкапом и пересчётом SHA-256)',
+      elPathLabel: 'Путь к app.asar (или выберите Antigravity.exe / папку)',
+      elRunning: 'Antigravity.exe запущен',
+      rustDesc: 'Нативный аддон с theme-sidecar.exe (загружается клиентом из rust-addons)',
+      rustPathLabel: 'Папка rust-addons (или папка аддона custom-theme)',
+      rustRunning: 'antigravity-rust запущен (понадобится перезапуск)',
+      pickRustExe: 'Указать .exe...',
+      browse: 'Обзор...',
+      uninstallBtn: 'Удалить',
+      cleanSharedLabel: 'При удалении также чистить скрипты (сохранив модели)',
+      uninstallSelected: 'Удалить аддон',
+      installBtn: 'Установить / Обновить',
+      installingBtn: 'Выполняется...',
+      cancel: 'Отмена',
+      confirm: 'Продолжить',
+      badgeInstalled: 'Патч установлен',
+      badgeRustInstalled: 'Аддон установлен',
+      badgeReady: 'Найден · готов',
+      badgeMissing: 'Не найден — укажите путь',
+      badgeRustClientMissing: 'Exe не найден (установка доступна)',
+      backupYes: 'Резервная копия app.asar.backup найдена',
+      backupNo: 'Бэкап будет создан автоматически при первом патче',
+      exeFound: 'Клиент найден:',
+      exeNotFound: 'antigravity-rust.exe не найден автоматически (можно указать вручную)',
+      confirmCloseTitle: 'Закрыть Antigravity.exe?',
+      confirmCloseBody: 'Для изменения app.asar нужно закрыть запущенный Antigravity.exe. Закрыть его автоматически и продолжить?',
+      confirmUninstallTitle: 'Подтвердите удаление',
+      confirmUninstallEl: 'Откатить патч обычного Antigravity (Electron) к оригиналу?',
+      confirmUninstallRust: 'Удалить аддон custom-theme для Cheburektt/antigravity-rust?',
+      confirmUninstallBoth: 'Удалить установленную кастомную тему и откатить патчи? (Ваши переименования моделей и кэш перевода останутся в безопасности.)',
+      readyLog: 'Готов к работе. Выберите нужные версии и нажмите «Установить / Обновить».',
+      noneSelected: 'Выберите хотя бы одну версию (переключатели справа на карточках).',
+    },
+    en: {
+      appTitle: 'Antigravity Custom Theme',
+      appSub: 'Installer for custom theme, virtual models, localization & chat exporter',
+      rescan: 'Refresh',
+      themeRepoKicker: 'Custom Theme Repository',
+      rustRepoKicker: 'Antigravity in Rust (by Cheburektt)',
+      elTitle: 'Official Antigravity (Electron)',
+      elDesc: 'Patches app.asar cleanly (auto backup & SHA-256 integrity recalculation)',
+      elPathLabel: 'Path to app.asar (or select Antigravity.exe / install folder)',
+      elRunning: 'Antigravity.exe is running',
+      rustDesc: 'Native addon with theme-sidecar.exe (loaded from rust-addons)',
+      rustPathLabel: 'rust-addons folder (for custom-theme addon)',
+      rustRunning: 'antigravity-rust is running (restart needed after changes)',
+      pickRustExe: 'Locate .exe...',
+      browse: 'Browse...',
+      uninstallBtn: 'Uninstall',
+      cleanSharedLabel: 'Also remove shared scripts on uninstall (keeps models & i18n)',
+      uninstallSelected: 'Uninstall Addon',
+      installBtn: 'Install / Update',
+      installingBtn: 'Working...',
+      cancel: 'Cancel',
+      confirm: 'Continue',
+      badgeInstalled: 'Patched',
+      badgeRustInstalled: 'Installed',
+      badgeReady: 'Found · Ready',
+      badgeMissing: 'Not found — choose path',
+      badgeRustClientMissing: 'Exe not auto-detected (folder ready)',
+      backupYes: 'Backup app.asar.backup present',
+      backupNo: 'Backup will be created automatically on first patch',
+      exeFound: 'Client found:',
+      exeNotFound: 'antigravity-rust.exe not auto-detected (optional)',
+      confirmCloseTitle: 'Close Antigravity.exe?',
+      confirmCloseBody: 'Antigravity.exe is currently running and locks app.asar. Close it automatically and proceed?',
+      confirmUninstallTitle: 'Confirm Uninstall',
+      confirmUninstallEl: 'Restore Official Antigravity (Electron) app.asar and remove patch?',
+      confirmUninstallRust: 'Remove custom-theme addon for Cheburektt/antigravity-rust?',
+      confirmUninstallBoth: 'Remove installed custom theme from clients? (Your model names & translation cache will be kept safe.)',
+      readyLog: 'Ready. Choose target clients and click "Install / Update".',
+      noneSelected: 'Select at least one target client using the toggles.',
+    }
+  };
+
+  let lang = 'ru';
+  let state = null;
+  let busy = false;
+  let pendingConfirm = null;
+
+  const $ = (id) => document.getElementById(id);
+
+  function t(key) {
+    return (TEXT[lang] && TEXT[lang][key]) || TEXT.en[key] || key;
+  }
+
+  function applyLang() {
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    $('langRu').classList.toggle('active', lang === 'ru');
+    $('langEn').classList.toggle('active', lang === 'en');
+    renderState();
+  }
+
+  function post(msg) {
+    if (window.ipc && typeof window.ipc.postMessage === 'function') {
+      window.ipc.postMessage(JSON.stringify(msg));
+    }
+  }
+
+  function appendLog(text, level = 'info') {
+    const box = $('logBox');
+    const div = document.createElement('div');
+    div.className = 'log-line ' + level;
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function clearLog() {
+    $('logBox').innerHTML = '';
+  }
+
+  function showConfirm(title, body, danger, onOk) {
+    $('modalTitle').textContent = title;
+    $('modalBody').textContent = body;
+    const btn = $('modalConfirm');
+    btn.className = danger ? 'btn btn-danger btn-danger-lg' : 'btn btn-primary';
+    btn.textContent = t('confirm');
+    pendingConfirm = onOk;
+    $('confirmModal').classList.add('open');
+  }
+
+  $('modalCancel').addEventListener('click', () => {
+    pendingConfirm = null;
+    $('confirmModal').classList.remove('open');
+  });
+  $('modalConfirm').addEventListener('click', () => {
+    const fn = pendingConfirm;
+    pendingConfirm = null;
+    $('confirmModal').classList.remove('open');
+    if (fn) fn();
+  });
+
+  function setToggle(el, on) {
+    el.classList.toggle('on', !!on);
+    el.setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+
+  function renderState() {
+    if (!state) return;
+    $('verPill').textContent = 'v' + state.version;
+    $('sharedDirInfo').textContent = state.sharedDir || '~/.gemini/config/theme';
+
+    // Electron
+    if (document.activeElement !== $('elPathInput')) {
+      $('elPathInput').value = state.electron.asarPath || '';
+    }
+    const elBadge = $('elBadge');
+    if (state.electron.patched) {
+      elBadge.className = 'badge installed';
+      elBadge.textContent = t('badgeInstalled');
+    } else if (state.electron.exists) {
+      elBadge.className = 'badge ready';
+      elBadge.textContent = t('badgeReady');
+    } else {
+      elBadge.className = 'badge missing';
+      elBadge.textContent = t('badgeMissing');
+    }
+    $('elRunningWarn').style.display = state.electron.running ? 'inline' : 'none';
+    $('elUninstallBtn').style.display = (state.electron.patched || state.electron.hasBackup) ? 'inline-flex' : 'none';
+    $('elSubInfo').textContent = state.electron.exists
+      ? (state.electron.hasBackup ? t('backupYes') : t('backupNo'))
+      : '';
+
+    // Rust
+    if (document.activeElement !== $('rustAddonsInput')) {
+      $('rustAddonsInput').value = state.rust.addonsRoot || '';
+    }
+    const rustBadge = $('rustBadge');
+    if (state.rust.installed) {
+      rustBadge.className = 'badge installed';
+      rustBadge.textContent = state.rust.installedVersion
+        ? `${t('badgeRustInstalled')} (v${state.rust.installedVersion})`
+        : t('badgeRustInstalled');
+    } else if (state.rust.clientFound) {
+      rustBadge.className = 'badge ready';
+      rustBadge.textContent = t('badgeReady');
+    } else {
+      rustBadge.className = 'badge missing';
+      rustBadge.textContent = t('badgeRustClientMissing');
+    }
+    $('rustRunningWarn').style.display = state.rust.running ? 'inline' : 'none';
+    $('rustUninstallBtn').style.display = state.rust.installed ? 'inline-flex' : 'none';
+    $('rustExeStatus').textContent = state.rust.clientFound ? t('exeFound') : t('exeNotFound');
+    $('rustExePath').textContent = state.rust.exePath || '';
+
+    const anyInstalled = state.electron.patched || state.electron.hasBackup || state.rust.installed;
+    $('uninstallAllBtn').style.display = anyInstalled ? 'inline-flex' : 'none';
+
+    const elOn = $('elToggle').classList.contains('on');
+    const rustOn = $('rustToggle').classList.contains('on');
+    $('electronCard').classList.toggle('selected', elOn);
+    $('rustCard').classList.toggle('selected', rustOn);
+
+    $('installBtn').disabled = busy;
+    $('installBtn').textContent = busy ? t('installingBtn') : t('installBtn');
+    $('uninstallAllBtn').disabled = busy;
+    $('elUninstallBtn').disabled = busy;
+    $('rustUninstallBtn').disabled = busy;
+    $('rescanBtn').disabled = busy;
+  }
+
+  function runInstall(forceCloseElectron) {
+    const doElectron = $('elToggle').classList.contains('on');
+    const doRust = $('rustToggle').classList.contains('on');
+    if (!doElectron && !doRust) {
+      appendLog('[INFO] ' + t('noneSelected'), 'warn');
+      return;
+    }
+    if (doElectron && state && state.electron.running && !forceCloseElectron) {
+      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), false, () => runInstall(true));
+      return;
+    }
+    busy = true;
+    clearLog();
+    renderState();
+    post({
+      cmd: 'install',
+      electron: doElectron,
+      rust: doRust,
+      asarPath: $('elPathInput').value.trim(),
+      rustAddonsRoot: $('rustAddonsInput').value.trim(),
+      closeRunningElectron: !!forceCloseElectron,
+    });
+  }
+
+  function runUninstall(doElectron, doRust, forceCloseElectron) {
+    if (doElectron && state && state.electron.running && !forceCloseElectron) {
+      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), true, () => runUninstall(doElectron, doRust, true));
+      return;
+    }
+    busy = true;
+    clearLog();
+    renderState();
+    post({
+      cmd: 'uninstall',
+      electron: doElectron,
+      rust: doRust,
+      asarPath: $('elPathInput').value.trim(),
+      rustAddonsRoot: $('rustAddonsInput').value.trim(),
+      cleanShared: $('cleanSharedCheck').checked,
+      closeRunningElectron: !!forceCloseElectron,
+    });
+  }
+
+  $('langRu').addEventListener('click', () => { lang = 'ru'; applyLang(); });
+  $('langEn').addEventListener('click', () => { lang = 'en'; applyLang(); });
+  $('linkThemeRepo').addEventListener('click', () => post({ cmd: 'openUrl', url: 'https://github.com/Rodion224/Antigravity-Custom-Theme' }));
+  $('linkRustRepo').addEventListener('click', () => post({ cmd: 'openUrl', url: 'https://github.com/Cheburektt/antigravity-rust' }));
+
+  $('elToggle').addEventListener('click', () => {
+    setToggle($('elToggle'), !$('elToggle').classList.contains('on'));
+    renderState();
+  });
+  $('rustToggle').addEventListener('click', () => {
+    setToggle($('rustToggle'), !$('rustToggle').classList.contains('on'));
+    renderState();
+  });
+
+  $('elBrowseBtn').addEventListener('click', () => post({ cmd: 'browseElectron', current: $('elPathInput').value.trim() }));
+  $('rustBrowseDirBtn').addEventListener('click', () => post({ cmd: 'browseRustDir', current: $('rustAddonsInput').value.trim() }));
+  $('rustBrowseExeBtn').addEventListener('click', () => post({ cmd: 'browseRustExe', current: (state && state.rust.exePath) || '' }));
+
+  $('elPathInput').addEventListener('change', () => post({ cmd: 'setPaths', asarPath: $('elPathInput').value.trim(), rustAddonsRoot: $('rustAddonsInput').value.trim() }));
+  $('rustAddonsInput').addEventListener('change', () => post({ cmd: 'setPaths', asarPath: $('elPathInput').value.trim(), rustAddonsRoot: $('rustAddonsInput').value.trim() }));
+  $('rescanBtn').addEventListener('click', () => post({ cmd: 'rescan', asarPath: $('elPathInput').value.trim(), rustAddonsRoot: $('rustAddonsInput').value.trim() }));
+
+  $('installBtn').addEventListener('click', () => runInstall(false));
+
+  $('elUninstallBtn').addEventListener('click', () => {
+    showConfirm(t('confirmUninstallTitle'), t('confirmUninstallEl'), true, () => runUninstall(true, false, false));
+  });
+  $('rustUninstallBtn').addEventListener('click', () => {
+    showConfirm(t('confirmUninstallTitle'), t('confirmUninstallRust'), true, () => runUninstall(false, true, false));
+  });
+  $('uninstallAllBtn').addEventListener('click', () => {
+    const elInst = !!(state && (state.electron.patched || state.electron.hasBackup));
+    const rustInst = !!(state && state.rust.installed);
+    showConfirm(t('confirmUninstallTitle'), t('confirmUninstallBoth'), true, () => runUninstall(elInst, rustInst, false));
+  });
+
+  window.__AG_INSTALLER__ = {
+    init(initial) {
+      if (initial.lang) lang = initial.lang;
+      state = initial;
+      // Auto-toggle cards sensibly on first boot: enable found targets, keep both enabled if none found yet
+      if (initial.firstBoot) {
+        if (initial.electron.exists || initial.rust.clientFound || initial.rust.installed) {
+          setToggle($('elToggle'), initial.electron.exists);
+          setToggle($('rustToggle'), initial.rust.clientFound || initial.rust.installed || true);
+        }
+      }
+      applyLang();
+      if ($('logBox').children.length === 0) appendLog(t('readyLog'), 'info');
+    },
+    updateState(next) {
+      state = next;
+      renderState();
+    },
+    log(msg, level) {
+      appendLog(msg, level || 'info');
+    },
+    done(nextState, ok) {
+      busy = false;
+      state = nextState;
+      renderState();
+      if (!ok) appendLog('[WARN] Finished with errors.', 'err');
+    }
+  };
+
+  post({ cmd: 'ready' });
+})();
+</script>
+</body>
+</html>

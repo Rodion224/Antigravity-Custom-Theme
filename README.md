@@ -83,8 +83,12 @@ See [CHANGELOG.md](CHANGELOG.md) for detailed release history (`v2.0.1` latest).
 #### Option 0 (Easiest): Single-File Installer `.exe` (GitHub Releases)
 
 1. Download `AntigravityCustomThemeInstaller.exe` from **Releases**.
-2. Run it — it automatically detects **Official Antigravity (Electron)** and **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)**, patches `app.asar` directly (no Python or Rust required to install!), installs `custom_theme.js`, `export_chats.py`, and the Rust addon with `theme-sidecar.exe`.
-   - CLI flags (optional): `--all`, `--electron`, `--rust`, `--restore`, `--yes`.
+2. Run it — opens a native dark Antigravity-styled GUI window where you can:
+   - Auto-detect or manually browse paths for **Official Antigravity (Electron)** (`app.asar` / `Antigravity.exe` / install folder) and **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)** (`rust-addons` folder / `antigravity-rust.exe`);
+   - Toggle which editions to install or update;
+   - **Uninstall / Remove** the addon or restore `app.asar` in one click;
+   - Open the official repositories ([`Rodion224/Antigravity-Custom-Theme`](https://github.com/Rodion224/Antigravity-Custom-Theme) and [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust)) directly from the window.
+   - CLI flags (optional, skips GUI): `--all`, `--electron`, `--rust`, `--restore`, `--uninstall [--clean-shared]`, `--yes`, `--asar <path>`, `--rust-dir <path>`.
    - To build this single `.exe` from source: run `build_release.cmd` (requires Rust/Cargo); output goes to `dist\AntigravityCustomThemeInstaller.exe`.
 
 #### Option 1: Official Antigravity (Electron)
@@ -209,8 +213,12 @@ Licensed under **GNU General Public License v3.0 ([LICENSE](LICENSE))** — see 
 #### Вариант 0 (самый простой): Единый `.exe` установщик из GitHub Releases
 
 1. Скачайте `AntigravityCustomThemeInstaller.exe` во вкладке **Releases**.
-2. Запустите — установщик сам найдёт **обычный Antigravity (Electron)** и **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)**, пропатчит `app.asar` напрямую (Python и Rust для установки не нужны!), скопирует `custom_theme.js`, `export_chats.py` и установит аддон вместе с `theme-sidecar.exe`.
-   - Поддерживаются ключи командной строки: `--all`, `--electron`, `--rust`, `--restore`, `--yes`.
+2. Запустите — откроется нативное тёмное GUI-окно в стиле Antigravity, где можно:
+   - Автоматически найти или вручную выбрать через **«Обзор...»** путь к **обычному Antigravity (Electron)** (`app.asar` / `Antigravity.exe` / папка) и **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)** (`rust-addons` / `antigravity-rust.exe`);
+   - Переключателями выбрать, какую версию патчить или обновлять;
+   - В один клик **удалить аддон / откатить патч** (с сохранением пользовательских моделей и кэша перевода);
+   - Быстро открыть репозитории [`Rodion224/Antigravity-Custom-Theme`](https://github.com/Rodion224/Antigravity-Custom-Theme) и [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust).
+   - Поддерживаются и CLI-ключи (без открытия GUI): `--all`, `--electron`, `--rust`, `--restore`, `--uninstall [--clean-shared]`, `--yes`, `--asar <path>`, `--rust-dir <path>`.
    - Собрать этот единый `.exe` из исходников: запустите `build_release.cmd` (нужен Rust/Cargo), готовый файл появится в `dist\AntigravityCustomThemeInstaller.exe`.
 
 #### Вариант 1: Обычный Antigravity (Electron)

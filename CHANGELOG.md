@@ -8,6 +8,28 @@
 
 ---
 
+## [v2.1.0] - 2026-12-12
+
+### English
+- **New — Antigravity-Styled GUI Installer (`AntigravityCustomThemeInstaller.exe`)**:
+  - Replaced the console-only prompt with a sleek native dark GUI window styled after Google Antigravity (`RU` / `EN` language switch, live log, and confirmation dialogs).
+  - Toggle target editions (**Official Antigravity (Electron)** and **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)**) independently.
+  - Manual path selection (**Browse...**) for `app.asar` / `Antigravity.exe` / install folder and `rust-addons` / `antigravity-rust.exe` when not in default locations.
+  - One-click **Uninstall / Remove** per edition or everywhere (restores `app.asar.backup` or strips hooks with SHA-256 recalculation cleanly; removes `rust-addons/custom-theme`; preserves user model names & translation cache by default).
+  - Direct clickable repository links for `Rodion224/Antigravity-Custom-Theme` and `Cheburektt/antigravity-rust`.
+  - Full headless CLI compatibility retained when invoked with flags (`--all`, `--electron`, `--rust`, `--restore`, `--uninstall`, `--yes`).
+
+### Русский
+- **Добавлено — Полноценное GUI-окно установщика в стиле Antigravity (`AntigravityCustomThemeInstaller.exe`)**:
+  - Вместо консольного меню теперь открывается современное тёмное окно в стиле Antigravity (с переключателем языка `RU` / `EN`, живым логом и подтверждением закрытия `Antigravity.exe`).
+  - Независимый выбор целевых версий: **Обычный Antigravity (Electron)** и **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)**.
+  - Ручной выбор пути (**«Обзор...»**) до `app.asar` / `Antigravity.exe` / папки установки и до `rust-addons` / `antigravity-rust.exe`, если клиент установлен нестандартно.
+  - Кнопка **«Удалить»** (для каждого клиента отдельно или сразу везде): откатывает `app.asar` из бэкапа или аккуратно вырезает хуки с пересчётом SHA-256, удаляет аддон из `rust-addons`, не трогая пользовательские `model_names.json` и `auto_i18n_cache.json`.
+  - Две кликабельные ссылки на репозитории: `Rodion224/Antigravity-Custom-Theme` и `Cheburektt/antigravity-rust`.
+  - При передаче CLI-флагов (`--all`, `--electron`, `--rust`, `--restore`, `--uninstall`, `--yes`) сохраняется консольный режим.
+
+---
+
 ## [v2.0.1] - 2026-12-12
 
 ### English

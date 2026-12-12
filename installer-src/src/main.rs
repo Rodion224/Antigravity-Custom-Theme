@@ -1,7 +1,12 @@
-// Antigravity Custom Theme Single-File Installer
+// Antigravity Custom Theme Single-File Installer (GUI + CLI)
 // Copyright (C) 2026 Rodion224
 // SPDX-License-Identifier: GPL-3.0-or-later
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod gui;
+
+use serde::Serialize;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::env;
@@ -25,6 +30,38 @@ const ADDON_JSON: &str = include_str!("../../antigravity-rust/custom-theme/addon
 const MOUNT_JS: &str = include_str!("../../antigravity-rust/custom-theme/mount.js");
 const PRELOAD_JS: &str = include_str!("../../antigravity-rust/custom-theme/preload.js");
 const THEME_SIDECAR_EXE: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/theme-sidecar.exe"));
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct ElectronStatus {
+    pub asar_path: String,
+    pub exists: bool,
+    pub patched: bool,
+    pub has_backup: bool,
+    pub running: bool,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct RustStatus {
+    pub addons_root: String,
+    pub exe_path: String,
+    pub client_found: bool,
+    pub installed: bool,
+    pub installed_version: String,
+    pub running: bool,
+}
+
+#[derive(Serialize, Clone)]
+#[serde(rename_all = "camelCase")]
+pub struct GuiState {
+    pub version: String,
+    pub lang: String,
+    pub first_boot: bool,
+    pub shared_dir: String,
+    pub electron: ElectronStatus,
+    pub rust: RustStatus,
+}
 
 // Minimal zero-dependency FIPS 180-4 SHA-256 for ASAR block integrity.
 mod sha256 {
@@ -201,7 +238,12 @@ fn rebuild_asar_node(
     Ok(())
 }
 
-fn write_asar(target: &Path, meta: &mut Value, payload: &[u8], replacements: &HashMap<String, Vec<u8>>) -> Result<(), String> {
+fn write_asar(
+    target: &Path,
+    meta: &mut Value,
+    payload: &[u8],
+    replacements: &HashMap<String, Vec<u8>>,
+) -> Result<(), String> {
     let mut chunks = Vec::new();
     let mut cursor = 0usize;
     rebuild_asar_node(meta, "", payload, replacements, &mut chunks, &mut cursor)?;
@@ -268,28 +310,70 @@ fn strip_existing_hook(src: &str) -> String {
     out
 }
 
-fn user_home() -> PathBuf {
+pub fn user_home() -> PathBuf {
     env::var_os("USERPROFILE")
         .or_else(|| env::var_os("HOME"))
         .map(PathBuf::from)
         .expect("Cannot determine USERPROFILE/HOME")
 }
 
-fn theme_dir() -> PathBuf {
+pub fn theme_dir() -> PathBuf {
     user_home().join(".gemini").join("config").join("theme")
 }
 
-fn rust_addon_dir() -> PathBuf {
-    user_home()
-        .join(".gemini")
-        .join("antigravity")
-        .join("rust-addons")
-        .join("custom-theme")
+pub fn default_rust_addons_root() -> PathBuf {
+    user_home().join(".gemini").join("antigravity").join("rust-addons")
 }
 
-fn find_electron_asar(explicit: Option<&Path>) -> Option<PathBuf> {
+pub fn resolve_rust_addons_root(raw: &str) -> PathBuf {
+    let p = PathBuf::from(raw.trim());
+    if p.file_name().and_then(|n| n.to_str()).map(|s| s.eq_ignore_ascii_case("custom-theme")).unwrap_or(false) {
+        if let Some(parent) = p.parent() {
+            return parent.to_path_buf();
+        }
+    }
+    p
+}
+
+pub fn resolve_electron_asar_input(raw: &str) -> Option<PathBuf> {
+    let t = raw.trim().trim_matches('"');
+    if t.is_empty() {
+        return None;
+    }
+    let p = PathBuf::from(t);
+    if p.is_file() {
+        let name_low = p.file_name().and_then(|n| n.to_str()).unwrap_or("").to_ascii_lowercase();
+        if name_low == "app.asar" {
+            return Some(p);
+        }
+        if name_low.ends_with(".exe") {
+            if let Some(dir) = p.parent() {
+                let res_asar = dir.join("resources").join("app.asar");
+                if res_asar.is_file() {
+                    return Some(res_asar);
+                }
+                let direct_asar = dir.join("app.asar");
+                if direct_asar.is_file() {
+                    return Some(direct_asar);
+                }
+            }
+        }
+    } else if p.is_dir() {
+        let res_asar = p.join("resources").join("app.asar");
+        if res_asar.is_file() {
+            return Some(res_asar);
+        }
+        let direct_asar = p.join("app.asar");
+        if direct_asar.is_file() {
+            return Some(direct_asar);
+        }
+    }
+    None
+}
+
+pub fn find_electron_asar(explicit: Option<&Path>) -> Option<PathBuf> {
     if let Some(p) = explicit {
-        return p.is_file().then(|| p.to_path_buf());
+        return resolve_electron_asar_input(&p.to_string_lossy()).or_else(|| p.is_file().then(|| p.to_path_buf()));
     }
     let mut candidates = Vec::new();
     if let Some(la) = env::var_os("LOCALAPPDATA") {
@@ -303,18 +387,22 @@ fn find_electron_asar(explicit: Option<&Path>) -> Option<PathBuf> {
     candidates.into_iter().find(|p| p.is_file())
 }
 
-fn detect_rust_client_installed() -> bool {
-    let ag_dir = user_home().join(".gemini").join("antigravity");
-    if ag_dir.join("rust-addons").is_dir() {
-        return true;
-    }
-    if let Some(la) = env::var_os("LOCALAPPDATA") {
-        let p = PathBuf::from(la).join("Programs").join("AntigravityRust").join("antigravity-rust.exe");
+pub fn detect_rust_exe(custom: Option<&Path>) -> Option<PathBuf> {
+    if let Some(p) = custom {
         if p.is_file() {
-            return true;
+            return Some(p.to_path_buf());
         }
     }
-    false
+    let mut cands = Vec::new();
+    if let Some(la) = env::var_os("LOCALAPPDATA") {
+        let la_p = PathBuf::from(la);
+        cands.push(la_p.join("Programs").join("AntigravityRust").join("antigravity-rust.exe"));
+        cands.push(la_p.join("AntigravityRust").join("antigravity-rust.exe"));
+    }
+    if let Some(pf) = env::var_os("PROGRAMFILES") {
+        cands.push(PathBuf::from(pf).join("AntigravityRust").join("antigravity-rust.exe"));
+    }
+    cands.into_iter().find(|p| p.is_file())
 }
 
 fn is_process_running(image_name: &str) -> bool {
@@ -339,6 +427,78 @@ fn kill_process(image_name: &str) {
         .status();
 }
 
+pub fn inspect_electron_status(asar_opt: Option<&Path>) -> ElectronStatus {
+    let asar_path = asar_opt.map(|p| p.to_path_buf());
+    let exists = asar_path.as_ref().map(|p| p.is_file()).unwrap_or(false);
+    let has_backup = asar_path
+        .as_ref()
+        .map(|p| p.with_file_name("app.asar.backup").is_file())
+        .unwrap_or(false);
+    let mut patched = false;
+    if exists {
+        if let Some(ref p) = asar_path {
+            if let Ok((meta, payload)) = read_asar(p) {
+                let u_has = get_asar_text(&meta, &payload, "dist/utils.js")
+                    .map(|s| s.contains(HOOK_START))
+                    .unwrap_or(false);
+                let p_has = get_asar_text(&meta, &payload, "dist/preload.js")
+                    .map(|s| s.contains(HOOK_START))
+                    .unwrap_or(false);
+                patched = u_has || p_has;
+            }
+        }
+    }
+    ElectronStatus {
+        asar_path: asar_path.map(|p| p.display().to_string()).unwrap_or_default(),
+        exists,
+        patched,
+        has_backup,
+        running: is_process_running("Antigravity.exe"),
+    }
+}
+
+pub fn inspect_rust_status(addons_root: &Path, custom_exe: Option<&Path>) -> RustStatus {
+    let addon_dir = addons_root.join("custom-theme");
+    let manifest_p = addon_dir.join("addon.json");
+    let script_p = addon_dir.join("custom_theme.js");
+    let installed = manifest_p.is_file() && script_p.is_file();
+    let mut installed_version = String::new();
+    if installed {
+        if let Ok(txt) = fs::read_to_string(&manifest_p) {
+            if let Ok(val) = serde_json::from_str::<Value>(&txt) {
+                installed_version = val.get("version").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            }
+        }
+    }
+    let exe_opt = detect_rust_exe(custom_exe);
+    let client_found = exe_opt.is_some() || addons_root.is_dir();
+    RustStatus {
+        addons_root: addons_root.display().to_string(),
+        exe_path: exe_opt.map(|p| p.display().to_string()).unwrap_or_default(),
+        client_found,
+        installed,
+        installed_version,
+        running: is_process_running("antigravity-rust.exe") || is_process_running("theme-sidecar.exe"),
+    }
+}
+
+pub fn build_gui_state(
+    asar_opt: Option<&Path>,
+    addons_root: &Path,
+    rust_exe: Option<&Path>,
+    lang: &str,
+    first_boot: bool,
+) -> GuiState {
+    GuiState {
+        version: env!("CARGO_PKG_VERSION").to_string(),
+        lang: lang.to_string(),
+        first_boot,
+        shared_dir: theme_dir().display().to_string(),
+        electron: inspect_electron_status(asar_opt),
+        rust: inspect_rust_status(addons_root, rust_exe),
+    }
+}
+
 fn prompt_line(msg: &str) -> String {
     print!("{msg}");
     let _ = io::stdout().flush();
@@ -347,33 +507,29 @@ fn prompt_line(msg: &str) -> String {
     buf.trim().to_string()
 }
 
-fn write_shared_files() -> Result<(), String> {
+pub fn write_shared_files_with_log(log: &mut dyn FnMut(&str, &str)) -> Result<(), String> {
     let td = theme_dir();
     fs::create_dir_all(&td).map_err(|e| format!("mkdir {}: {e}", td.display()))?;
     fs::write(td.join("custom_theme.js"), CUSTOM_THEME_JS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(td.join("export_chats.py"), EXPORT_CHATS_PY.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(td.join("patch_antigravity.py"), PATCH_ANTIGRAVITY_PY.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(td.join("apply_patch.cmd"), APPLY_PATCH_CMD.as_bytes()).map_err(|e| e.to_string())?;
-    println!("[OK] Shared theme files updated / Obshchie fayly obnovleny: {}", td.display());
+    log("ok", &format!("[OK] Shared theme files updated: {}", td.display()));
     Ok(())
 }
 
-fn install_electron(asar_path: &Path, auto_yes: bool) -> Result<(), String> {
+pub fn install_electron_with_log(
+    asar_path: &Path,
+    close_running: bool,
+    log: &mut dyn FnMut(&str, &str),
+) -> Result<(), String> {
     if is_process_running("Antigravity.exe") {
-        if auto_yes {
-            println!("[INFO] Closing Antigravity.exe...");
+        if close_running {
+            log("info", "[INFO] Closing Antigravity.exe...");
             kill_process("Antigravity.exe");
             std::thread::sleep(std::time::Duration::from_millis(800));
         } else {
-            let ans = prompt_line(
-                "[!] Antigravity.exe is running. Close it automatically before patching app.asar? [Y/n]: ",
-            );
-            if ans.is_empty() || ans.eq_ignore_ascii_case("y") || ans.eq_ignore_ascii_case("yes") {
-                kill_process("Antigravity.exe");
-                std::thread::sleep(std::time::Duration::from_millis(800));
-            } else {
-                return Err("Antigravity.exe must be closed before patching app.asar".to_string());
-            }
+            return Err("Antigravity.exe must be closed before patching app.asar".to_string());
         }
     }
 
@@ -381,9 +537,9 @@ fn install_electron(asar_path: &Path, auto_yes: bool) -> Result<(), String> {
     if !backup_path.is_file() {
         fs::copy(asar_path, &backup_path)
             .map_err(|e| format!("Failed to create backup {}: {e}", backup_path.display()))?;
-        println!("[OK] Created backup: {}", backup_path.display());
+        log("ok", &format!("[OK] Created backup: {}", backup_path.display()));
     } else {
-        println!("[INFO] Backup exists: {}", backup_path.display());
+        log("info", &format!("[INFO] Backup exists: {}", backup_path.display()));
     }
 
     let (mut meta, payload) = read_asar(asar_path)?;
@@ -401,46 +557,69 @@ fn install_electron(asar_path: &Path, auto_yes: bool) -> Result<(), String> {
     replacements.insert("dist/preload.js".to_string(), preload_patched.into_bytes());
 
     write_asar(asar_path, &mut meta, &payload, &replacements)?;
-    println!("[OK] Official Antigravity (Electron) patched: {}", asar_path.display());
+    log("ok", &format!("[OK] Official Antigravity (Electron) patched: {}", asar_path.display()));
     Ok(())
 }
 
-fn restore_electron(asar_path: &Path, auto_yes: bool) -> Result<(), String> {
+pub fn uninstall_electron_with_log(
+    asar_path: &Path,
+    close_running: bool,
+    log: &mut dyn FnMut(&str, &str),
+) -> Result<(), String> {
     if is_process_running("Antigravity.exe") {
-        if auto_yes {
+        if close_running {
+            log("info", "[INFO] Closing Antigravity.exe...");
             kill_process("Antigravity.exe");
             std::thread::sleep(std::time::Duration::from_millis(800));
         } else {
-            let ans = prompt_line("[!] Antigravity.exe is running. Close it to restore app.asar? [Y/n]: ");
-            if ans.is_empty() || ans.eq_ignore_ascii_case("y") {
-                kill_process("Antigravity.exe");
-                std::thread::sleep(std::time::Duration::from_millis(800));
-            } else {
-                return Err("Antigravity.exe must be closed to restore app.asar".to_string());
-            }
+            return Err("Antigravity.exe must be closed before modifying app.asar".to_string());
         }
     }
+
     let backup = asar_path.with_file_name("app.asar.backup");
-    if !backup.is_file() {
-        return Err(format!("Backup not found: {}", backup.display()));
+    if backup.is_file() {
+        fs::copy(&backup, asar_path).map_err(|e| format!("Restore failed: {e}"))?;
+        let _ = fs::remove_file(&backup);
+        log("ok", &format!("[OK] Restored original {} and removed backup.", asar_path.display()));
+        return Ok(());
     }
-    fs::copy(&backup, asar_path).map_err(|e| format!("Restore failed: {e}"))?;
-    println!("[OK] Restored {} from {}", asar_path.display(), backup.display());
+
+    if !asar_path.is_file() {
+        return Err(format!("app.asar not found: {}", asar_path.display()));
+    }
+
+    let (mut meta, payload) = read_asar(asar_path)?;
+    let utils_raw = get_asar_text(&meta, &payload, "dist/utils.js")?;
+    let preload_raw = get_asar_text(&meta, &payload, "dist/preload.js")?;
+
+    if !utils_raw.contains(HOOK_START) && !preload_raw.contains(HOOK_START) {
+        log("info", "[INFO] Official Antigravity (Electron) has no custom theme hooks.");
+        return Ok(());
+    }
+
+    let mut replacements = HashMap::new();
+    if utils_raw.contains(HOOK_START) {
+        replacements.insert("dist/utils.js".to_string(), strip_existing_hook(&utils_raw).into_bytes());
+    }
+    if preload_raw.contains(HOOK_START) {
+        replacements.insert("dist/preload.js".to_string(), strip_existing_hook(&preload_raw).into_bytes());
+    }
+    write_asar(asar_path, &mut meta, &payload, &replacements)?;
+    log("ok", &format!("[OK] Stripped custom theme hooks cleanly from {}", asar_path.display()));
     Ok(())
 }
 
-fn install_rust_addon(auto_yes: bool) -> Result<(), String> {
-    let dir = rust_addon_dir();
+pub fn install_rust_addon_with_log(
+    addons_root: &Path,
+    log: &mut dyn FnMut(&str, &str),
+) -> Result<(), String> {
+    let dir = addons_root.join("custom-theme");
     fs::create_dir_all(&dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
 
     if is_process_running("theme-sidecar.exe") {
-        println!("[INFO] Stopping theme-sidecar.exe before updating files...");
+        log("info", "[INFO] Stopping running theme-sidecar.exe before update...");
         kill_process("theme-sidecar.exe");
-        std::thread::sleep(std::time::Duration::from_millis(400));
-    }
-    let rust_was_running = is_process_running("antigravity-rust.exe");
-    if rust_was_running && !auto_yes {
-        println!("[INFO] Note: antigravity-rust is currently running; a full Tray -> Exit restart will be needed.");
+        std::thread::sleep(std::time::Duration::from_millis(450));
     }
 
     fs::write(dir.join("addon.json"), ADDON_JSON.as_bytes()).map_err(|e| e.to_string())?;
@@ -454,33 +633,101 @@ fn install_rust_addon(auto_yes: bool) -> Result<(), String> {
         if is_process_running("antigravity-rust.exe") {
             kill_process("theme-sidecar.exe");
             std::thread::sleep(std::time::Duration::from_millis(500));
-            fs::write(&sidecar_dst, THEME_SIDECAR_EXE)
-                .map_err(|e2| format!("Failed writing {}: {e2} (close antigravity-rust from tray and retry)", sidecar_dst.display()))?;
+            fs::write(&sidecar_dst, THEME_SIDECAR_EXE).map_err(|e2| {
+                format!("Failed writing {}: {e2} (close antigravity-rust from tray and retry)", sidecar_dst.display())
+            })?;
         } else {
             return Err(format!("Failed writing {}: {e}", sidecar_dst.display()));
         }
     }
 
-    println!(
-        "[OK] Cheburektt/antigravity-rust addon installed: {}\n     Client repo: https://github.com/Cheburektt/antigravity-rust",
-        dir.display()
-    );
+    log("ok", &format!("[OK] Cheburektt/antigravity-rust addon installed: {}", dir.display()));
+    if is_process_running("antigravity-rust.exe") {
+        log("warn", "[NOTE] antigravity-rust is running — restart via Tray -> Exit to apply.");
+    }
     Ok(())
 }
 
+pub fn uninstall_rust_addon_with_log(
+    addons_root: &Path,
+    log: &mut dyn FnMut(&str, &str),
+) -> Result<(), String> {
+    let dir = addons_root.join("custom-theme");
+    if !dir.exists() {
+        log("info", &format!("[INFO] Rust addon folder does not exist: {}", dir.display()));
+        return Ok(());
+    }
+
+    if is_process_running("theme-sidecar.exe") {
+        log("info", "[INFO] Stopping theme-sidecar.exe...");
+        kill_process("theme-sidecar.exe");
+        std::thread::sleep(std::time::Duration::from_millis(500));
+    }
+
+    if let Err(e) = fs::remove_dir_all(&dir) {
+        if is_process_running("theme-sidecar.exe") {
+            kill_process("theme-sidecar.exe");
+            std::thread::sleep(std::time::Duration::from_millis(500));
+        }
+        if let Err(e2) = fs::remove_dir_all(&dir) {
+            return Err(format!("Failed to remove {}: {e2} (first error: {e})", dir.display()));
+        }
+    }
+
+    log("ok", &format!("[OK] Removed Cheburektt/antigravity-rust addon: {}", dir.display()));
+    if is_process_running("antigravity-rust.exe") {
+        log("warn", "[NOTE] Restart antigravity-rust completely (Tray -> Exit) to finish unloading.");
+    }
+    Ok(())
+}
+
+pub fn clean_shared_scripts_with_log(log: &mut dyn FnMut(&str, &str)) {
+    let td = theme_dir();
+    if !td.is_dir() {
+        return;
+    }
+    for name in ["custom_theme.js", "export_chats.py", "patch_antigravity.py", "apply_patch.cmd"] {
+        let p = td.join(name);
+        if p.is_file() {
+            if fs::remove_file(&p).is_ok() {
+                log("info", &format!("[OK] Removed shared script: {}", p.display()));
+            }
+        }
+    }
+    // Remove directory only if completely empty (preserves model_names.json / auto_i18n_cache.json)
+    if let Ok(mut entries) = fs::read_dir(&td) {
+        if entries.next().is_none() {
+            let _ = fs::remove_dir(&td);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn attach_parent_console_if_needed() {
+    use windows_sys::Win32::System::Console::{AttachConsole, ATTACH_PARENT_PROCESS};
+    unsafe {
+        let _ = AttachConsole(ATTACH_PARENT_PROCESS);
+    }
+}
+
+#[cfg(not(windows))]
+fn attach_parent_console_if_needed() {}
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Action {
-    AutoPrompt,
     Both,
     ElectronOnly,
     RustOnly,
     RestoreElectron,
+    UninstallAll,
 }
 
-fn main() {
-    let mut action = Action::AutoPrompt;
+fn run_cli() {
+    let mut action = Action::Both;
     let mut auto_yes = false;
     let mut explicit_asar: Option<PathBuf> = None;
+    let mut explicit_rust_root: Option<PathBuf> = None;
+    let mut clean_shared = false;
 
     let mut args = env::args().skip(1);
     while let Some(arg) = args.next() {
@@ -489,17 +736,26 @@ fn main() {
             "--electron" => action = Action::ElectronOnly,
             "--rust" => action = Action::RustOnly,
             "--restore" => action = Action::RestoreElectron,
+            "--uninstall" => action = Action::UninstallAll,
+            "--clean-shared" => clean_shared = true,
             "--yes" | "-y" => auto_yes = true,
             "--asar" => {
                 if let Some(p) = args.next() {
                     explicit_asar = Some(PathBuf::from(p));
                 }
             }
+            "--rust-dir" => {
+                if let Some(p) = args.next() {
+                    explicit_rust_root = Some(resolve_rust_addons_root(&p));
+                }
+            }
             "--help" | "-h" => {
-                println!("Antigravity Custom Theme Installer v2.0.1");
+                println!("Antigravity Custom Theme Installer v{}", env!("CARGO_PKG_VERSION"));
                 println!("Original Author: Rodion224 | License: GNU GPL v3.0");
-                println!("Supports: Official Antigravity (Electron) & Cheburektt/antigravity-rust (https://github.com/Cheburektt/antigravity-rust)");
-                println!("Flags: --all | --electron | --rust | --restore | --yes | --asar <path>");
+                println!("Repos: https://github.com/Rodion224/Antigravity-Custom-Theme");
+                println!("       https://github.com/Cheburektt/antigravity-rust");
+                println!("Run without flags for GUI mode, or pass CLI flags:");
+                println!("Flags: --all | --electron | --rust | --restore | --uninstall [--clean-shared] | --yes | --asar <path> | --rust-dir <path>");
                 return;
             }
             _ => {}
@@ -507,10 +763,11 @@ fn main() {
     }
 
     let found_asar = find_electron_asar(explicit_asar.as_deref());
-    let found_rust = detect_rust_client_installed();
+    let rust_root = explicit_rust_root.unwrap_or_else(default_rust_addons_root);
+    let found_rust = detect_rust_exe(None).is_some() || rust_root.is_dir();
 
     println!("==================================================================");
-    println!("  Antigravity Custom Theme & Chat Exporter Installer (v2.0.1)");
+    println!("  Antigravity Custom Theme & Chat Exporter Installer (v{})", env!("CARGO_PKG_VERSION"));
     println!("  Original Author: Rodion224 | License: GNU GPL v3.0");
     println!("  Official Antigravity (Electron) + Cheburektt/antigravity-rust");
     println!("  Rust client: https://github.com/Cheburektt/antigravity-rust");
@@ -521,28 +778,31 @@ fn main() {
         if found_rust { "detected / nayden" } else { "ready to install (~/.gemini/antigravity/rust-addons)" }
     );
 
-    if action == Action::AutoPrompt {
-        println!("Choose action / Vyberite deystvie:");
-        println!("  [1] Install / Update BOTH (Electron + Cheburektt/antigravity-rust)  [default]");
-        println!("  [2] Official Antigravity (Electron) only / Tolko Electron");
-        println!("  [3] Cheburektt/antigravity-rust only / Tolko Rust");
-        println!("  [4] Restore Official Antigravity backup / Otkat Electron");
-        println!("  [0] Exit / Vyhod");
-        let choice = prompt_line("\nEnter choice [1]: ");
-        action = match choice.as_str() {
-            "" | "1" => Action::Both,
-            "2" => Action::ElectronOnly,
-            "3" => Action::RustOnly,
-            "4" => Action::RestoreElectron,
-            _ => return,
-        };
-    }
+    let confirm_close_electron = || -> bool {
+        if !is_process_running("Antigravity.exe") {
+            return true;
+        }
+        if auto_yes {
+            return true;
+        }
+        let ans = prompt_line("[!] Antigravity.exe is running. Close it automatically before modifying app.asar? [Y/n]: ");
+        ans.is_empty() || ans.eq_ignore_ascii_case("y") || ans.eq_ignore_ascii_case("yes")
+    };
+
+    let mut cli_log = |lvl: &str, msg: &str| {
+        if lvl == "err" {
+            eprintln!("{msg}");
+        } else {
+            println!("{msg}");
+        }
+    };
 
     let mut had_err = false;
     match action {
         Action::RestoreElectron => {
             if let Some(asar) = found_asar {
-                if let Err(e) = restore_electron(&asar, auto_yes) {
+                let close_ok = confirm_close_electron();
+                if let Err(e) = uninstall_electron_with_log(&asar, close_ok, &mut cli_log) {
                     eprintln!("[ERROR] {e}");
                     had_err = true;
                 }
@@ -551,13 +811,30 @@ fn main() {
                 had_err = true;
             }
         }
+        Action::UninstallAll => {
+            if let Some(asar) = found_asar {
+                let close_ok = confirm_close_electron();
+                if let Err(e) = uninstall_electron_with_log(&asar, close_ok, &mut cli_log) {
+                    eprintln!("[ERROR] Electron uninstall: {e}");
+                    had_err = true;
+                }
+            }
+            if let Err(e) = uninstall_rust_addon_with_log(&rust_root, &mut cli_log) {
+                eprintln!("[ERROR] Rust uninstall: {e}");
+                had_err = true;
+            }
+            if clean_shared {
+                clean_shared_scripts_with_log(&mut cli_log);
+            }
+        }
         Action::ElectronOnly => {
-            if let Err(e) = write_shared_files() {
+            if let Err(e) = write_shared_files_with_log(&mut cli_log) {
                 eprintln!("[ERROR] {e}");
                 had_err = true;
             }
             if let Some(asar) = found_asar {
-                if let Err(e) = install_electron(&asar, auto_yes) {
+                let close_ok = confirm_close_electron();
+                if let Err(e) = install_electron_with_log(&asar, close_ok, &mut cli_log) {
                     eprintln!("[ERROR] {e}");
                     had_err = true;
                 }
@@ -567,29 +844,30 @@ fn main() {
             }
         }
         Action::RustOnly => {
-            if let Err(e) = write_shared_files() {
+            if let Err(e) = write_shared_files_with_log(&mut cli_log) {
                 eprintln!("[ERROR] {e}");
                 had_err = true;
             }
-            if let Err(e) = install_rust_addon(auto_yes) {
+            if let Err(e) = install_rust_addon_with_log(&rust_root, &mut cli_log) {
                 eprintln!("[ERROR] {e}");
                 had_err = true;
             }
         }
-        Action::Both | Action::AutoPrompt => {
-            if let Err(e) = write_shared_files() {
+        Action::Both => {
+            if let Err(e) = write_shared_files_with_log(&mut cli_log) {
                 eprintln!("[ERROR] {e}");
                 had_err = true;
             }
             if let Some(asar) = &found_asar {
-                if let Err(e) = install_electron(asar, auto_yes) {
+                let close_ok = confirm_close_electron();
+                if let Err(e) = install_electron_with_log(asar, close_ok, &mut cli_log) {
                     eprintln!("[ERROR] Electron patch error: {e}");
                     had_err = true;
                 }
             } else {
                 println!("[SKIP] Official Antigravity app.asar not found, skipping Electron patch.");
             }
-            if let Err(e) = install_rust_addon(auto_yes) {
+            if let Err(e) = install_rust_addon_with_log(&rust_root, &mut cli_log) {
                 eprintln!("[ERROR] Rust addon error: {e}");
                 had_err = true;
             }
@@ -599,18 +877,18 @@ fn main() {
     println!();
     if had_err {
         println!("[DONE WITH ERRORS] Check messages above.");
+        std::process::exit(1);
     } else {
         println!("[SUCCESS] Everything is installed / Vsyo uspeshno ustanovleno!");
-        if matches!(action, Action::Both | Action::RustOnly) {
-            println!("          Restart Cheburektt/antigravity-rust completely (Tray icon -> Exit) to reload the addon.");
-        }
     }
+}
 
-    if !auto_yes {
-        let _ = prompt_line("\nPress Enter to exit / Nazhmite Enter dlya vyhoda...");
-    }
-    if had_err {
-        std::process::exit(1);
+fn main() {
+    if env::args_os().len() > 1 {
+        attach_parent_console_if_needed();
+        run_cli();
+    } else {
+        gui::run_gui();
     }
 }
 
@@ -639,8 +917,8 @@ mod tests {
     }
 
     #[test]
-    fn test_asar_roundtrip_integrity() {
-        let f1 = b"console.log('a');\n";
+    fn test_asar_roundtrip_and_uninstall_strip() {
+        let f1 = b"console.log('a');\n/* AG_CUSTOM_THEME_HOOK_START */\nconsole.log('hook');\n/* AG_CUSTOM_THEME_HOOK_END */\n";
         let f2 = b"const x = 123;";
         let mut meta = json!({
             "files": {
@@ -664,14 +942,25 @@ mod tests {
         payload.extend_from_slice(f1);
         payload.extend_from_slice(f2);
 
-        let tmp = env::temp_dir().join("ag_installer_test.asar");
-        let mut rep = HashMap::new();
-        rep.insert("dist/utils.js".to_string(), b"console.log('patched');".to_vec());
-        write_asar(&tmp, &mut meta, &payload, &rep).expect("write_asar");
+        let tmp = env::temp_dir().join("ag_installer_gui_test.asar");
+        write_asar(&tmp, &mut meta, &payload, &HashMap::new()).expect("write_asar");
+
+        let mut logs = Vec::new();
+        let mut logger = |_lvl: &str, msg: &str| logs.push(msg.to_string());
+        uninstall_electron_with_log(&tmp, false, &mut logger).expect("strip uninstall");
 
         let (m2, p2) = read_asar(&tmp).expect("read_asar");
-        assert_eq!(get_asar_text(&m2, &p2, "dist/utils.js").unwrap(), "console.log('patched');");
-        assert_eq!(get_asar_text(&m2, &p2, "dist/preload.js").unwrap(), "const x = 123;");
+        let utils_after = get_asar_text(&m2, &p2, "dist/utils.js").unwrap();
+        assert!(!utils_after.contains(HOOK_START));
+        assert!(utils_after.contains("console.log('a');"));
         let _ = fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn test_resolve_rust_addons_root_normalizes() {
+        let p = resolve_rust_addons_root(r"C:\Users\Test\.gemini\antigravity\rust-addons\custom-theme");
+        assert_eq!(p, PathBuf::from(r"C:\Users\Test\.gemini\antigravity\rust-addons"));
+        let p2 = resolve_rust_addons_root(r"C:\Users\Test\.gemini\antigravity\rust-addons");
+        assert_eq!(p2, PathBuf::from(r"C:\Users\Test\.gemini\antigravity\rust-addons"));
     }
 }
