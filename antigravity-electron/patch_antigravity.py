@@ -274,7 +274,8 @@ UTILS_HOOK = r"""__HOOK_START__
                     try {
                         if (__agFs.existsSync(__agThemePath)) {
                             const initJson = JSON.stringify(__agReadJson(__agNamesPath));
-                            const code = `window.__AG_INITIAL_MODEL_NAMES__ = ${initJson};\n` + __agFs.readFileSync(__agThemePath, 'utf-8');
+                            const i18nJson = JSON.stringify(__agReadJson(__agI18nPath));
+                            const code = `window.__AG_INITIAL_MODEL_NAMES__ = ${initJson};\nwindow.__AG_INITIAL_I18N_CACHE__ = ${i18nJson};\n` + __agFs.readFileSync(__agThemePath, 'utf-8');
                             void hubContents.executeJavaScript(code, true).catch(() => undefined);
                         }
                     } catch {}
@@ -337,24 +338,65 @@ __HOOK_START__
         const __agThemeDir = __agPath.join(__agOs.homedir(), '.gemini', 'config', 'theme');
         const __agThemePath = __agPath.join(__agThemeDir, 'custom_theme.js');
         const __agNamesPath = __agPath.join(__agThemeDir, 'model_names.json');
+        const __agI18nPath = __agPath.join(__agThemeDir, 'auto_i18n_cache.json');
+        let __agInitObj = {};
+        let __agInitJson = '{}';
+        let __agI18nJson = '{}';
+        try {
+            if (__agFs.existsSync(__agNamesPath)) {
+                const parsed = JSON.parse(__agFs.readFileSync(__agNamesPath, 'utf-8') || '{}');
+                if (parsed && typeof parsed === 'object') {
+                    __agInitObj = parsed;
+                    __agInitJson = JSON.stringify(parsed);
+                }
+            }
+        } catch {}
+        try {
+            if (__agFs.existsSync(__agI18nPath)) {
+                const parsedI18n = JSON.parse(__agFs.readFileSync(__agI18nPath, 'utf-8') || '{}');
+                if (parsedI18n && typeof parsedI18n === 'object') {
+                    __agI18nJson = JSON.stringify(parsedI18n);
+                }
+            }
+        } catch {}
+        const __agInitLang = (__agInitObj && __agInitObj.__language__) || 'en';
+        if (__agInitLang && __agInitLang !== 'en') {
+            try {
+                const __agAttachCloak = () => {
+                    const rootEl = document.documentElement;
+                    if (!rootEl || document.getElementById('ag-pre-cloak')) return Boolean(rootEl);
+                    const st = document.createElement('style');
+                    st.id = 'ag-pre-cloak';
+                    st.textContent = 'body{opacity:0!important}';
+                    rootEl.appendChild(st);
+                    setTimeout(() => { try { document.getElementById('ag-pre-cloak')?.remove(); } catch {} }, 180);
+                    return true;
+                };
+                if (!__agAttachCloak()) {
+                    const __agCloakObs = new MutationObserver(() => {
+                        if (__agAttachCloak()) __agCloakObs.disconnect();
+                    });
+                    __agCloakObs.observe(document, { childList: true });
+                }
+            } catch {}
+        }
         const __agBoot = () => {
-            setTimeout(() => {
-                try {
-                    if (window.__AG_CUSTOM_THEME_LOADED__) return;
-                    if (!__agFs.existsSync(__agThemePath)) return;
-                    let initJson = '{}';
-                    try {
-                        if (__agFs.existsSync(__agNamesPath)) {
-                            const parsed = JSON.parse(__agFs.readFileSync(__agNamesPath, 'utf-8') || '{}');
-                            if (parsed && typeof parsed === 'object') initJson = JSON.stringify(parsed);
-                        }
-                    } catch {}
-                    const s = document.createElement('script');
-                    s.id = 'ag-custom-theme-preload-script';
-                    s.textContent = `window.__AG_INITIAL_MODEL_NAMES__ = ${initJson};\n` + __agFs.readFileSync(__agThemePath, 'utf-8');
-                    (document.head || document.documentElement).appendChild(s);
-                } catch {}
-            }, 350);
+            try {
+                if (window.__AG_CUSTOM_THEME_LOADED__) {
+                    document.getElementById('ag-pre-cloak')?.remove();
+                    return;
+                }
+                if (!__agFs.existsSync(__agThemePath)) {
+                    document.getElementById('ag-pre-cloak')?.remove();
+                    return;
+                }
+                const s = document.createElement('script');
+                s.id = 'ag-custom-theme-preload-script';
+                s.textContent = `window.__AG_INITIAL_MODEL_NAMES__ = ${__agInitJson};\nwindow.__AG_INITIAL_I18N_CACHE__ = ${__agI18nJson};\n` + __agFs.readFileSync(__agThemePath, 'utf-8');
+                (document.head || document.documentElement).appendChild(s);
+            } catch {
+                try { document.getElementById('ag-pre-cloak')?.remove(); } catch {}
+            }
         };
         if (document.readyState === 'loading') {
             window.addEventListener('DOMContentLoaded', __agBoot, { once: true });

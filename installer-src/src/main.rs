@@ -496,7 +496,7 @@ fn main() {
                 }
             }
             "--help" | "-h" => {
-                println!("Antigravity Custom Theme Installer v2.0.0");
+                println!("Antigravity Custom Theme Installer v2.0.1");
                 println!("Original Author: Rodion224 | License: GNU GPL v3.0");
                 println!("Supports: Official Antigravity (Electron) & Cheburektt/antigravity-rust (https://github.com/Cheburektt/antigravity-rust)");
                 println!("Flags: --all | --electron | --rust | --restore | --yes | --asar <path>");
@@ -510,7 +510,7 @@ fn main() {
     let found_rust = detect_rust_client_installed();
 
     println!("==================================================================");
-    println!("  Antigravity Custom Theme & Chat Exporter Installer (v2.0.0)");
+    println!("  Antigravity Custom Theme & Chat Exporter Installer (v2.0.1)");
     println!("  Original Author: Rodion224 | License: GNU GPL v3.0");
     println!("  Official Antigravity (Electron) + Cheburektt/antigravity-rust");
     println!("  Rust client: https://github.com/Cheburektt/antigravity-rust");

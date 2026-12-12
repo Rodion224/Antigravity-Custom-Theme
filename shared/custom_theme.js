@@ -713,6 +713,90 @@
     'None': ['Нет', 'Keine', 'Aucun', 'Ninguno', 'Nenhum', '无', 'なし', '없음', 'لا شيء'],
     'Tooltip text': ['Текст подсказки', 'Tooltip-Text', 'Texte de l\'infobulle', 'Texto del tooltip', 'Texto da dica', '提示文本', 'ツールチップテキスト', '툴팁 텍스트', 'نص التلميح'],
     'Upload custom...': ['Загрузить свою...', 'Eigene hochladen...', 'Importer une icône...', 'Subir propia...', 'Enviar personalizada...', '上传自定义图标...', 'カスタム画像をアップロード...', '사용자 지정 업로드...', 'رفع أيقونة مخصصة...'],
+
+    // Top bar, plan footer, model selector, modes & settings chrome
+    'Open IDE': ['Открыть IDE', 'IDE öffnen', 'Ouvrir l\'IDE', 'Abrir IDE', 'Abrir IDE', '打开 IDE', 'IDE を開く', 'IDE 열기', 'فتح بيئة التطوير'],
+    'Open Antigravity IDE': ['Открыть Antigravity IDE', 'Antigravity IDE öffnen', 'Ouvrir Antigravity IDE', 'Abrir Antigravity IDE', 'Abrir Antigravity IDE', '打开 Antigravity IDE', 'Antigravity IDE を開く', 'Antigravity IDE 열기', 'فتح Antigravity IDE'],
+    'Open in Antigravity IDE': ['Открыть в Antigravity IDE', 'In Antigravity IDE öffnen', 'Ouvrir dans Antigravity IDE', 'Abrir en Antigravity IDE', 'Abrir no Antigravity IDE', '在 Antigravity IDE 中打开', 'Antigravity IDE で開く', 'Antigravity IDE에서 열기', 'فتح في Antigravity IDE'],
+    'Google AI Pro': ['Google AI Pro', 'Google AI Pro', 'Google AI Pro', 'Google AI Pro', 'Google AI Pro', 'Google AI Pro', 'Google AI Pro', 'Google AI Pro', 'Google AI Pro'],
+    'Google AI Ultra': ['Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra', 'Google AI Ultra'],
+    'Google AI Plus': ['Google AI Plus', 'Google AI Plus', 'Google AI Plus', 'Google AI Plus', 'Google AI Plus', 'Google AI Plus', 'Google AI Plus', 'Google AI Plus', 'Google AI Plus'],
+    'Trial': ['Пробная версия', 'Testversion', 'Essai', 'Prueba', 'Avaliação', '试用版', 'トライアル', '평가판', 'تجريبي'],
+    'Start paid Pro for Argon & Neon': ['Оформите Pro для Argon и Neon', 'Kostenpflichtiges Pro für Argon & Neon starten', 'Passer à Pro payant pour Argon & Neon', 'Inicia Pro de pago para Argon y Neon', 'Assine o Pro pago para Argon e Neon', '开通付费 Pro 以使用 Argon 和 Neon', 'Argon と Neon 向けに有料版 Pro を開始', 'Argon 및 Neon용 유료 Pro 시작', 'ابدأ خطة Pro المدفوعة لاستخدام Argon وNeon'],
+    'Higher limits on AI Pro': ['Повышенные лимиты в AI Pro', 'Höhere Limits mit AI Pro', 'Limites plus élevées avec AI Pro', 'Límites más altos en AI Pro', 'Limites maiores no AI Pro', '在 AI Pro 中享有更高额度', 'AI Pro でより高い上限を利用', 'AI Pro에서 더 높은 한도 이용', 'حدود أعلى في AI Pro'],
+    'Higher limits on AI Ultra': ['Повышенные лимиты в AI Ultra', 'Höhere Limits mit AI Ultra', 'Limites plus élevées avec AI Ultra', 'Límites más altos en AI Ultra', 'Limites maiores no AI Ultra', '在 AI Ultra 中享有更高额度', 'AI Ultra でより高い上限を利用', 'AI Ultra에서 더 높은 한도 이용', 'حدود أعلى في AI Ultra'],
+    'Upgrade to AI Ultra': ['Перейти на AI Ultra', 'Auf AI Ultra upgraden', 'Passer à AI Ultra', 'Actualizar a AI Ultra', 'Atualizar para AI Ultra', '升级到 AI Ultra', 'AI Ultra にアップグレード', 'AI Ultra로 업그레이드', 'الترقية إلى AI Ultra'],
+    'Upgrade for highest rate limits': ['Улучшите план для максимальных лимитов', 'Upgrade für höchste Nutzungslimits', 'Passez à la formule supérieure pour des limites maximales', 'Mejora tu plan para los límites más altos', 'Faça upgrade para os maiores limites', '升级以获取最高速率限制', 'アップグレードして最高レート上限を利用', '최고 속도 제한을 위해 업그레이드', 'قم بالترقية للحصول على أعلى حدود استخدام'],
+    'Upgrade for access': ['Улучшите план для доступа', 'Für Zugriff upgraden', 'Mettre à niveau pour accéder', 'Actualizar para acceder', 'Faça upgrade para acessar', '升级以获取访问权限', 'アップグレードしてアクセス', '액세스하려면 업그레이드', 'قم بالترقية للوصول'],
+    'Antigravity Starter Quota': ['Стартовая квота Antigravity', 'Antigravity-Startkontingent', 'Quota de démarrage Antigravity', 'Cuota inicial de Antigravity', 'Cota inicial do Antigravity', 'Antigravity 入门配额', 'Antigravity スタータークォータ', 'Antigravity 스타터 할당량', 'حصة البداية في Antigravity'],
+    'Starter Quota': ['Стартовая квота', 'Startkontingent', 'Quota de démarrage', 'Cuota inicial', 'Cota inicial', '入门配额', 'スタータークォータ', '스타터 할당량', 'حصة البداية'],
+    'View plans': ['Посмотреть планы', 'Pläne ansehen', 'Voir les forfaits', 'Ver planes', 'Ver planos', '查看方案', 'プランを見る', '요금제 보기', 'عرض الخطط'],
+    'Best of N': ['Лучшее из N', 'Best of N', 'Best of N', 'Best of N', 'Best of N', '多路择优 (Best of N)', 'Best of N', 'Best of N', 'الأفضل من N'],
+    'Best of N Models': ['Модели Best of N', 'Best of N-Modelle', 'Modèles Best of N', 'Modelos Best of N', 'Modelos Best of N', 'Best of N 模型', 'Best of N モデル', 'Best of N 모델', 'نماذج Best of N'],
+    'Default (Gemini Pro)': ['По умолчанию (Gemini Pro)', 'Standard (Gemini Pro)', 'Par défaut (Gemini Pro)', 'Predeterminado (Gemini Pro)', 'Padrão (Gemini Pro)', '默认 (Gemini Pro)', 'デフォルト (Gemini Pro)', '기본값 (Gemini Pro)', 'الافتراضي (Gemini Pro)'],
+    'The Orchestrator\'s own planner': ['Собственный планировщик Orchestrator', 'Eigener Planer des Orchestrators', 'Planificateur propre à l\'Orchestrator', 'Planificador propio de Orchestrator', 'Planejador próprio do Orchestrator', 'Orchestrator 自带规划器', 'Orchestrator 独自のプランナー', 'Orchestrator 자체 플래너', 'مخطط Orchestrator الخاص'],
+    'Orchestrator Model': ['Модель Orchestrator', 'Orchestrator-Modell', 'Modèle Orchestrator', 'Modelo de Orchestrator', 'Modelo do Orchestrator', 'Orchestrator 模型', 'Orchestrator モデル', 'Orchestrator 모델', 'نموذج Orchestrator'],
+    'Orchestrator Settings': ['Настройки Orchestrator', 'Orchestrator-Einstellungen', 'Paramètres d\'Orchestrator', 'Ajustes de Orchestrator', 'Configurações do Orchestrator', 'Orchestrator 设置', 'Orchestrator 設定', 'Orchestrator 설정', 'إعدادات Orchestrator'],
+    'Turbo mode': ['Режим Турбо', 'Turbo-Modus', 'Mode Turbo', 'Modo Turbo', 'Modo Turbo', '极速模式', 'ターボモード', '터보 모드', 'وضع تيربو'],
+    'Disables all safety barriers for maximal iteration velocity.': ['Отключает все барьеры безопасности для максимальной скорости работы.', 'Deaktiviert alle Sicherheitsbarrieren für maximale Geschwindigkeit.', 'Désactive toutes les barrières de sécurité pour une vitesse maximale.', 'Desactiva todas las barreras de seguridad para máxima velocidad.', 'Desativa todas as barreiras de segurança para velocidade máxima.', '禁用所有安全限制以获得最大迭代速度。', '最大の反復速度のためすべての安全制限を無効にします。', '최대 반복 속도를 위해 모든 안전 장치를 비활성화합니다.', 'يعطل جميع قيود الأمان لأقصى سرعة عمل.'],
+    'Request Review': ['Запрос проверки', 'Überprüfung anfordern', 'Demander une vérification', 'Solicitar revisión', 'Solicitar revisão', '请求审查', 'レビューを要求', '검토 요청', 'طلب مراجعة'],
+    'Ask before sensitive operations.': ['Спрашивать перед важными операциями.', 'Vor sensiblen Vorgängen fragen.', 'Demander avant les opérations sensibles.', 'Preguntar antes de operaciones sensibles.', 'Perguntar antes de operações sensíveis.', '在敏感操作前询问。', '重要な操作の前に確認します。', '민감한 작업 전에 묻기.', 'اسأل قبل العمليات الحساسة.'],
+    'Every command requires approval.': ['Каждая команда требует подтверждения.', 'Jeder Befehl erfordert eine Genehmigung.', 'Chaque commande nécessite une approbation.', 'Cada comando requiere aprobación.', 'Cada comando requer aprovação.', '每条命令都需要批准。', 'すべてのコマンドに承認が必要です。', '모든 명령에 승인이 필요합니다.', 'كل أمر يتطلب موافقة.'],
+    'Search settings...': ['Поиск настроек...', 'Einstellungen durchsuchen...', 'Rechercher dans les paramètres...', 'Buscar ajustes...', 'Pesquisar configurações...', '搜索设置...', '設定を検索...', '설정 검색...', 'البحث في الإعدادات...'],
+    'Provide Feedback': ['Оставить отзыв', 'Feedback geben', 'Envoyer un avis', 'Enviar comentarios', 'Enviar feedback', '提供反馈', 'フィードバックを送信', '피드백 보내기', 'تقديم ملاحظات'],
+    'Pinned Conversations': ['Закреплённые чаты', 'Angeheftete Unterhaltungen', 'Conversations épinglées', 'Conversaciones fijadas', 'Conversas fixadas', '置顶对话', 'ピン留めされた会話', '고정된 대화', 'المحادثات المثبتة'],
+    'Recent Conversations': ['Недавние чаты', 'Letzte Unterhaltungen', 'Conversations récentes', 'Conversaciones recientes', 'Conversas recentes', '最近对话', '最近の会話', '최근 대화', 'المحادثات الأخيرة'],
+    'Only Archived': ['Только архивные', 'Nur archivierte', 'Uniquement archivées', 'Solo archivadas', 'Somente arquivadas', '仅已归档', 'アーカイブ済みのみ', '보관된 항목만', 'المؤرشفة فقط'],
+    'Only Automations': ['Только автоматизации', 'Nur Automatisierungen', 'Uniquement automatisations', 'Solo automatizaciones', 'Somente automações', '仅自动化', 'オートメーションのみ', '자동화만', 'الأتمتة فقط'],
+    'Reopen Locally': ['Открыть локально', 'Lokal erneut öffnen', 'Rouvrir localement', 'Reabrir localmente', 'Reabrir localmente', '在本地重新打开', 'ローカルで再度開く', '로컬에서 다시 열기', 'إعادة الفتح محليًا'],
+    'See all': ['Показать все', 'Alle anzeigen', 'Tout voir', 'Ver todo', 'Ver tudo', '查看全部', 'すべて表示', '모두 보기', 'عرض الكل'],
+    'See less': ['Свернуть', 'Weniger anzeigen', 'Voir moins', 'Ver menos', 'Ver menos', '收起', '折りたたむ', '간략히 보기', 'عرض أقل'],
+    'Prevent sleep': ['Запретить сон', 'Ruhezustand verhindern', 'Empêcher la mise en veille', 'Evitar suspensión', 'Impedir suspensão', '防止休眠', 'スリープを防止', '절전 방지', 'منع السكون'],
+    'Prevent the computer from sleeping while the app is running.': ['Не давать компьютеру засыпать, пока запущено приложение.', 'Verhindert den Ruhezustand des Computers, während die App läuft.', 'Empêche l\'ordinateur de se mettre en veille pendant l\'exécution de l\'application.', 'Evita que el equipo entre en suspensión mientras la aplicación está en ejecución.', 'Impede que o computador suspenda enquanto o app estiver em execução.', '应用运行时防止电脑进入休眠状态。', 'アプリ実行中にコンピュータがスリープ状態になるのを防ぎます。', '앱이 실행되는 동안 컴퓨터가 절전 모드로 전환되지 않도록 합니다.', 'يمنع الجهاز من الدخول في وضع السكون أثناء تشغيل التطبيق.'],
+    'Keep in menu bar': ['Оставлять в трее / меню', 'In Menüleiste behalten', 'Garder dans la barre des menus', 'Mantener en la barra de menú', 'Manter na barra de menu', '保留在菜单栏中', 'メニューバーに常駐', '메뉴 막대에 유지', 'الإبقاء في شريط القوائم'],
+    'Keep the app accessible from the menu bar and running in the background when all windows are closed.': ['Оставлять приложение в меню и запущенным в фоне после закрытия всех окон.', 'Hält die App in der Menüleiste verfügbar und im Hintergrund aktiv, wenn alle Fenster geschlossen sind.', 'Garde l\'application accessible depuis la barre des menus et active en arrière-plan lorsque toutes les fenêtres sont fermées.', 'Mantiene la aplicación accesible desde la barra de menú y ejecutándose en segundo plano cuando se cierran todas las ventanas.', 'Mantém o app acessível na barra de menu e em execução em segundo plano quando todas as janelas são fechadas.', '关闭所有窗口后，使应用在菜单栏中可用并在后台保持运行。', 'すべてのウィンドウを閉じても、メニューバーからアクセス可能にしバックグラウンドで実行し続けます。', '모든 창을 닫아도 메뉴 막대에서 접근하고 백그라운드에서 실행되도록 유지합니다.', 'يبقي التطبيق متاحًا في شريط القوائم ويعمل في الخلفية عند إغلاق جميع النوافذ.'],
+    'Enable Remote Control': ['Включить удалённое управление', 'Fernsteuerung aktivieren', 'Activer le contrôle à distance', 'Activar control remoto', 'Ativar controle remoto', '启用远程控制', 'リモートコントロールを有効にする', '원격 제어 활성화', 'تفعيل التحكم عن بُعد'],
+    'Work with local agents from another device.': ['Работайте с локальными агентами с другого устройства.', 'Arbeite von einem anderen Gerät aus mit lokalen Agenten.', 'Travaillez avec des agents locaux depuis un autre appareil.', 'Trabaja con agentes locales desde otro dispositivo.', 'Trabalhe com agentes locais de outro dispositivo.', '从另一台设备使用本地智能体。', '別のデバイスからローカルエージェントを操作します。', '다른 기기에서 로컬 에이전트와 작업합니다.', 'اعمل مع الوكلاء المحليين من جهاز آخر.'],
+    'Notification settings': ['Настройки уведомлений', 'Benachrichtigungseinstellungen', 'Paramètres de notification', 'Configuración de notificaciones', 'Configurações de notificação', '通知设置', '通知設定', '알림 설정', 'إعدادات الإشعارات'],
+    'To modify notification settings, open your operating system\'s system preferences.': ['Чтобы изменить настройки уведомлений, откройте системные настройки вашей ОС.', 'Öffnen Sie die Systemeinstellungen Ihres Betriebssystems, um Benachrichtigungen anzupassen.', 'Pour modifier les paramètres de notification, ouvrez les préférences système de votre OS.', 'Para modificar la configuración de notificaciones, abre las preferencias del sistema.', 'Para modificar as notificações, abra as preferências do sistema.', '要修改通知设置，请打开操作系统的系统设置。', '通知設定を変更するには、OS のシステム設定を開いてください。', '알림 설정을 변경하려면 운영 체제의 시스템 설정을 여세요.', 'لتعديل إعدادات الإشعارات، افتح تفضيلات النظام.'],
+    'Open System Preferences': ['Открыть системные настройки', 'Systemeinstellungen öffnen', 'Ouvrir les préférences système', 'Abrir preferencias del sistema', 'Abrir preferências do sistema', '打开系统设置', 'システム設定を開く', '시스템 설정 열기', 'فتح تفضيلات النظام'],
+    'Device name': ['Имя устройства', 'Gerätename', 'Nom de l\'appareil', 'Nombre del dispositivo', 'Nome do dispositivo', '设备名称', 'デバイス名', '기기 이름', 'اسم الجهاز'],
+    'Approved Sites': ['Одобренные сайты', 'Genehmigte Websites', 'Sites approuvés', 'Sitios aprobados', 'Sites aprovados', '已批准的网站', '承認済みサイト', '승인된 사이트', 'المواقع المعتمدة'],
+    'Add site': ['Добавить сайт', 'Website hinzufügen', 'Ajouter un site', 'Añadir sitio', 'Adicionar site', '添加网站', 'サイトを追加', '사이트 추가', 'إضافة موقع'],
+    'Back to Browser': ['Назад к браузеру', 'Zurück zum Browser', 'Retour au navigateur', 'Volver al navegador', 'Voltar para Navegador', '返回浏览器', 'ブラウザに戻る', '브라우저로 돌아가기', 'العودة إلى المتصفح'],
+    'Back to General': ['Назад к основным', 'Zurück zu Allgemein', 'Retour à Général', 'Volver a General', 'Voltar para Geral', '返回常规', '一般に戻る', '일반으로 돌아가기', 'العودة إلى عام'],
+    'Browser Subagent': ['Браузерный субагент', 'Browser-Subagent', 'Sous-agent de navigateur', 'Subagente de navegador', 'Subagente de navegador', '浏览器子智能体', 'ブラウザサブエージェント', '브라우저 하위 에이전트', 'الوكيل الفرعي للمتصفح'],
+    'Built-in Browser': ['Встроенный браузер', 'Integrierter Browser', 'Navigateur intégré', 'Navegador integrado', 'Navegador integrado', '内置浏览器', '内蔵ブラウザ', '내장 브라우저', 'المتصفح المدمج'],
+    'Browser actuation rules': ['Правила действий в браузере', 'Regeln für Browser-Aktionen', 'Règles d\'action du navigateur', 'Reglas de acción del navegador', 'Regras de ação do navegador', '浏览器操作规则', 'ブラウザ操作ルール', '브라우저 동작 규칙', 'قواعد إجراءات المتصفح'],
+    'Commands outside sandbox': ['Команды вне песочницы', 'Befehle außerhalb der Sandbox', 'Commandes hors bac à sable', 'Comandos fuera del sandbox', 'Comandos fora do sandbox', '沙盒外命令', 'サンドボックス外のコマンド', '샌드박스 외부 명령', 'أوامر خارج وضع الحماية'],
+    'Network access rules': ['Правила доступа к сети', 'Netzwerkzugriffsregeln', 'Règles d\'accès réseau', 'Reglas de acceso a la red', 'Regras de acesso à rede', '网络访问规则', 'ネットワークアクセスルール', '네트워크 액세스 규칙', 'قواعد الوصول للشبكة'],
+    'Open Keyboard Shortcuts': ['Открыть горячие клавиши', 'Tastenkürzel öffnen', 'Ouvrir les raccourcis clavier', 'Abrir atajos de teclado', 'Abrir atalhos de teclado', '打开键盘快捷键', 'キーボードショートカットを開く', '키보드 단축키 열기', 'فتح اختصارات لوحة المفاتيح'],
+    'Open Settings': ['Открыть настройки', 'Einstellungen öffnen', 'Ouvrir les paramètres', 'Abrir configuración', 'Abrir configurações', '打开设置', '設定を開く', '설정 열기', 'فتح الإعدادات'],
+    'Open New Window': ['Новое окно', 'Neues Fenster öffnen', 'Ouvrir une nouvelle fenêtre', 'Abrir nueva ventana', 'Abrir nova janela', '打开新窗口', '新しいウィンドウを開く', '새 창 열기', 'فتح نافذة جديدة'],
+    'Close Tab': ['Закрыть вкладку', 'Tab schließen', 'Fermer l\'onglet', 'Cerrar pestaña', 'Fechar guia', '关闭标签页', 'タブを閉じる', '탭 닫기', 'إغلاق علامة التبويب'],
+    'Go Forward': ['Вперёд', 'Vorwärts', 'Avancer', 'Avanzar', 'Avançar', '前进', '進む', '앞으로', 'تقدم'],
+    'Split Terminal': ['Разделить терминал', 'Terminal teilen', 'Diviser le terminal', 'Dividir terminal', 'Dividir terminal', '拆分终端', 'ターミナルを分割', '터미널 분할', 'تقسيم الطرفية'],
+    'Copy Conversation Markdown': ['Копировать чат в Markdown', 'Unterhaltung als Markdown kopieren', 'Copier la conversation en Markdown', 'Copiar conversación como Markdown', 'Copiar conversa como Markdown', '复制对话 Markdown', '会話を Markdown としてコピー', '대화 Markdown 복사', 'نسخ المحادثة بصيغة Markdown'],
+    'Move Conversation Up': ['Переместить чат вверх', 'Unterhaltung nach oben', 'Monter la conversation', 'Mover conversación arriba', 'Mover conversa para cima', '上移对话', '会話を上に移動', '대화를 위로 이동', 'نقل المحادثة للأعلى'],
+    'Move Conversation Down': ['Переместить чат вниз', 'Unterhaltung nach unten', 'Descendre la conversation', 'Mover conversación abajo', 'Mover conversa para baixo', '下移对话', '会話を下に移動', '대화를 아래로 이동', 'نقل المحادثة للأسفل'],
+    'VS Code Default': ['Стандарт VS Code', 'VS Code-Standard', 'VS Code par défaut', 'Predeterminado de VS Code', 'Padrão do VS Code', 'VS Code 默认', 'VS Code デフォルト', 'VS Code 기본값', 'افتراضي VS Code'],
+    'Antigravity (AGY) Style': ['Стиль Antigravity (AGY)', 'Antigravity (AGY)-Stil', 'Style Antigravity (AGY)', 'Estilo Antigravity (AGY)', 'Estilo Antigravity (AGY)', 'Antigravity (AGY) 风格', 'Antigravity (AGY) スタイル', 'Antigravity (AGY) 스타일', 'نمط Antigravity (AGY)'],
+    'Enable AI credit overages': ['Разрешить перерасход AI-кредитов', 'AI-Guthaben-Überschreitungen erlauben', 'Autoriser le dépassement de crédits IA', 'Permitir exceso de créditos de IA', 'Permitir excedentes de créditos de IA', '启用 AI 额度超额计费', 'AI クレジットの超過利用を有効にする', 'AI 크레딧 초과 사용 활성화', 'تفعيل تجاوز رصيد الذكاء الاصطناعي'],
+    'Model Credits': ['Кредиты моделей', 'Modell-Guthaben', 'Crédits de modèle', 'Créditos de modelo', 'Créditos de modelo', '模型额度', 'モデルクレジット', '모델 크레딧', 'رصيد النماذج'],
+    'Use full Git clones for Best of N': ['Полные Git-клоны для Best of N', 'Vollständige Git-Klone für Best of N', 'Clones Git complets pour Best of N', 'Clones Git completos para Best of N', 'Clones Git completos para Best of N', '为 Best of N 使用完整 Git 克隆', 'Best of N に完全な Git クローンを使用', 'Best of N에 전체 Git 클론 사용', 'استخدام استنساخ Git كامل لـ Best of N'],
+    'Use full VCS clones for Best of N': ['Полные VCS-клоны для Best of N', 'Vollständige VCS-Klone für Best of N', 'Clones VCS complets pour Best of N', 'Clones VCS completos para Best of N', 'Clones VCS completos para Best of N', '为 Best of N 使用完整 VCS 克隆', 'Best of N に完全な VCS クローンを使用', 'Best of N에 전체 VCS 클론 사용', 'استخدام استنساخ VCS كامل لـ Best of N'],
+    'Sync JJ worktrees to head': ['Синхронизировать JJ worktrees с HEAD', 'JJ-Worktrees mit HEAD synchronisieren', 'Synchroniser les worktrees JJ sur HEAD', 'Sincronizar worktrees JJ con HEAD', 'Sincronizar worktrees JJ com HEAD', '将 JJ 工作树同步到 HEAD', 'JJ ワークツリーを HEAD に同期', 'JJ 워크트리를 HEAD에 동기화', 'مزامنة أشجار عمل JJ مع HEAD'],
+    'Sync newly created JJ worktrees to head when starting a conversation.': ['Синхронизировать новые JJ worktrees с HEAD при старте чата.', 'Synchronisiert neu erstellte JJ-Worktrees beim Start einer Unterhaltung mit HEAD.', 'Synchronise les nouveaux worktrees JJ sur HEAD au démarrage d\'une conversation.', 'Sincroniza nuevos worktrees JJ con HEAD al iniciar una conversación.', 'Sincroniza novos worktrees JJ com HEAD ao iniciar uma conversa.', '开始对话时将新建的 JJ 工作树同步到 HEAD。', '会話開始時に新しく作成された JJ ワークツリーを HEAD に同期します。', '대화를 시작할 때 새로 만든 JJ 워크트리를 HEAD에 동기화합니다.', 'مزامنة أشجار عمل JJ المنشأة حديثًا مع HEAD عند بدء محادثة.'],
+    'Automatic check for updates': ['Автопроверка обновлений', 'Automatisch nach Updates suchen', 'Vérification automatique des mises à jour', 'Búsqueda automática de actualizaciones', 'Verificação automática de atualizações', '自动检查更新', '自動アップデート確認', '자동 업데이트 확인', 'التحقق التلقائي من التحديثات'],
+    'New conversation button': ['Кнопка нового чата', 'Schaltfläche „Neue Unterhaltung“', 'Bouton Nouvelle conversation', 'Botón Nueva conversación', 'Botão Nova conversa', '新建对话按钮', '新しい会話ボタン', '새 대화 버튼', 'زر محادثة جديدة'],
+    'New Workspace': ['Новая область', 'Neuer Arbeitsbereich', 'Nouvel espace', 'Nuevo espacio', 'Novo espaço', '新建工作区', '新しいワークスペース', '새 작업 공간', 'مساحة عمل جديدة'],
+    'Last Workspace': ['Последняя область', 'Letzter Arbeitsbereich', 'Dernier espace', 'Último espacio', 'Último espaço', '上次工作区', '前回のワークスペース', '마지막 작업 공간', 'آخر مساحة عمل'],
+    'Workspaces': ['Рабочие области', 'Arbeitsbereiche', 'Espaces de travail', 'Espacios de trabajo', 'Espaços de trabalho', '工作区', 'ワークスペース', '작업 공간', 'مساحات العمل'],
+    'Labs': ['Лаборатория', 'Labs', 'Labs', 'Labs', 'Labs', '实验室', 'Labs', '실험실', 'المختبر'],
+    'A label for this computer when you connect from another device. Changing it reconnects.': ['Название этого ПК при подключении с другого устройства. Смена переподключит сессию.', 'Bezeichnung für diesen Computer bei Verbindung von einem anderen Gerät. Änderungen verbinden neu.', 'Nom de cet ordinateur lors d\'une connexion depuis un autre appareil. Le modifier reconnecte la session.', 'Etiqueta para este equipo al conectar desde otro dispositivo. Cambiarla reconecta la sesión.', 'Rótulo deste computador ao conectar de outro dispositivo. Alterar reconecta.', '从其他设备连接时显示此电脑的标签。修改后会重新连接。', '別のデバイスから接続するときのこのコンピュータのラベルです。変更すると再接続します。', '다른 기기에서 연결할 때 이 컴퓨터에 표시되는 레이블입니다. 변경하면 다시 연결됩니다.', 'تسمية لهذا الكمبيوتر عند الاتصال من جهاز آخر. سيؤدي تغييرها إلى إعادة الاتصال.'],
+    'These settings can only be changed on the computer running the app, not from a remote session.': ['Эти настройки можно менять только на ПК с запущенным приложением, не из удалённой сессии.', 'Diese Einstellungen können nur auf dem Computer geändert werden, auf dem die App läuft, nicht aus einer Remote-Sitzung.', 'Ces paramètres ne peuvent être modifiés que sur l\'ordinateur exécutant l\'application, pas à distance.', 'Estos ajustes solo pueden cambiarse en el equipo que ejecuta la app, no en una sesión remota.', 'Essas configurações só podem ser alteradas no computador em execução, não remotamente.', '这些设置只能在运行应用的电脑上更改，无法在远程会话中修改。', 'これらの設定はアプリを実行中のコンピュータでのみ変更でき、リモートセッションからは変更できません。', '이 설정은 원격 세션이 아닌 앱이 실행 중인 컴퓨터에서만 변경할 수 있습니다.', 'لا يمكن تغيير هذه الإعدادات إلا على الكمبيوتر الذي يشغّل التطبيق، وليس من جلسة بعيدة.'],
+    'Configure the websites the agent can visit or read.': ['Настройте сайты, которые агент может посещать или читать.', 'Konfiguriere Websites, die der Agent besuchen oder lesen darf.', 'Configurez les sites que l\'agent peut visiter ou lire.', 'Configura los sitios web que el agente puede visitar o leer.', 'Configure os sites que o agente pode visitar ou ler.', '配置智能体可以访问或读取的网站。', 'エージェントがアクセスまたは読み取り可能なウェブサイトを設定します。', '에이전트가 방문하거나 읽을 수 있는 웹사이트를 구성합니다.', 'اضبط مواقع الويب التي يمكن للوكيل زيارتها أو قراءتها.'],
+    'Clear visited URLs and autocomplete suggestions from the built-in browser.': ['Очистить посещённые URL и подсказки автодополнения встроенного браузера.', 'Besuchte URLs und Autovervollständigung des integrierten Browsers löschen.', 'Effacer les URL visitées et les suggestions de saisie semi-automatique du navigateur intégré.', 'Borrar URLs visitadas y sugerencias de autocompletado del navegador integrado.', 'Limpar URLs visitadas e sugestões de preenchimento automático do navegador integrado.', '清除内置浏览器中已访问的 URL 和自动补全建议。', '内蔵ブラウザから訪問済み URL とオートコンプリート候補を削除します。', '내장 브라우저에서 방문한 URL 및 자동 완성 제안을 지웁니다.', 'مسح عناوين URL التي تمت زيارتها واقتراحات الإكمال التلقائي من المتصفح المدمج.'],
   };
 
   const UI_TRANSLATIONS_LOWER = new Map();
@@ -1380,6 +1464,51 @@
       ][idx];
       return lead + tpl + trail;
     }
+    // "Start paid Pro for <models>" / "Start paid Ultra for <models>"
+    if ((m = norm.match(/^Start paid (Pro|Ultra) for (.+)$/i))) {
+      const tier = m[1];
+      const models = m[2];
+      const tpl = [
+        `Оформите ${tier} для ${models}`,
+        `Kostenpflichtiges ${tier} für ${models} starten`,
+        `Passer à ${tier} payant pour ${models}`,
+        `Inicia ${tier} de pago para ${models}`,
+        `Assine ${tier} pago para ${models}`,
+        `开通付费 ${tier} 以使用 ${models}`,
+        `${models} 向けに有料版 ${tier} を開始`,
+        `${models}용 유료 ${tier} 시작`,
+        `ابدأ ${tier} المدفوع لاستخدام ${models}`,
+      ][idx];
+      return lead + tpl + trail;
+    }
+    // "Google AI Pro · Trial"
+    if ((m = norm.match(/^(Google AI (?:Pro|Ultra|Plus))\s*[·•]\s*Trial$/i))) {
+      const plan = m[1];
+      const trialWord = (UI_TRANSLATIONS['Trial'] && UI_TRANSLATIONS['Trial'][idx]) || 'Trial';
+      return lead + `${plan} · ${trialWord}` + trail;
+    }
+    // "See all (12)"
+    if ((m = norm.match(/^See all\s*\((\d+)\)$/i))) {
+      const cnt = m[1];
+      const baseAll = (UI_TRANSLATIONS['See all'] && UI_TRANSLATIONS['See all'][idx]) || 'See all';
+      return lead + `${baseAll} (${cnt})` + trail;
+    }
+    // Aria prefixes like "Select model, current: ..." / "Model: ..." / "Mode: ..." / "Your plan: ..."
+    if ((m = norm.match(/^(Select model,\s*current|Thinking effort for|Your plan|Model|Mode):\s*(.+)$/i))) {
+      const key = m[1].toLowerCase();
+      const rest = m[2];
+      const prefixMap = {
+        'select model, current': ['Выбрать модель, текущая', 'Modell auswählen, aktuell', 'Sélectionner un modèle, actuel', 'Seleccionar modelo, actual', 'Selecionar modelo, atual', '选择模型，当前', 'モデルを選択、現在', '모델 선택, 현재', 'اختر النموذج، الحالي'],
+        'thinking effort for': ['Уровень рассуждения для', 'Denkaufwand für', 'Niveau de réflexion pour', 'Esfuerzo de razonamiento para', 'Esforço de raciocínio para', '思考强度', '思考強度', '추론 강도', 'مستوى التفكير لـ'],
+        'your plan': ['Ваш план', 'Ihr Plan', 'Votre forfait', 'Tu plan', 'Seu plano', '您的方案', '現在のプラン', '현재 요금제', 'خطتك'],
+        'model': ['Модель', 'Modell', 'Modèle', 'Modelo', 'Modelo', '模型', 'モデル', '모델', 'النموذج'],
+        'mode': ['Режим', 'Modus', 'Mode', 'Modo', 'Modo', '模式', 'モード', '모드', 'الوضع'],
+      };
+      const arr = prefixMap[key];
+      if (arr && arr[idx]) {
+        return lead + `${arr[idx]}: ${rest}` + trail;
+      }
+    }
     // "Version 1.2.3"
     if ((m = norm.match(/^Version\s+([0-9][^\s]*)$/i))) {
       const v = m[1];
@@ -1486,10 +1615,10 @@
     ) {
       return false;
     }
-    // Tooltips, menus, popovers, dropdowns (Radix/Floating UI)
+    // Tooltips, menus, popovers, dropdowns, header actions (Radix/Floating UI / toolbar)
     if (
       el.closest(
-        '[role="tooltip"], [role="menu"], [role="menuitem"], [role="listbox"], [role="option"], [data-radix-popper-content-wrapper], [data-radix-menu-content], [data-side]'
+        '[role="tooltip"], [role="menu"], [role="menuitem"], [role="menuitemradio"], [role="listbox"], [role="option"], [data-radix-popper-content-wrapper], [data-radix-menu-content], [data-side], [data-testid^="open-editor-"], [data-testid="model-selector-panel"], header, [role="toolbar"]'
       )
     ) {
       return true;
@@ -10463,6 +10592,211 @@
     return rawTarget;
   }
 
+  function withProtectedMenuFocus(menu, cardEl, fn) {
+    const prevFocus = HTMLElement.prototype.focus;
+    HTMLElement.prototype.focus = function agGuardedFocus(opts) {
+      if (this && ((menu && menu.contains(this)) || (cardEl && cardEl.contains(this)))) {
+        return prevFocus.call(this, opts);
+      }
+      return undefined;
+    };
+    try {
+      return fn();
+    } finally {
+      HTMLElement.prototype.focus = prevFocus;
+    }
+  }
+
+  function findModelSelectorFiberHandles(menu, extraFibers = []) {
+    const modelSelCandidates = [];
+    let xacValue = null;
+    let mf = getReactFiber(menu);
+    let steps = 0;
+    while (mf && steps < 55) {
+      steps++;
+      const p = mf.memoizedProps;
+      if (p && typeof p === 'object') {
+        if (typeof p.setSelectedModel === 'function' && typeof p.setIsOpen === 'function' && 'modelOptions' in p) {
+          modelSelCandidates.push({
+            setSelectedModel: p.setSelectedModel,
+            setIsOpen: p.setIsOpen,
+            open: p.open,
+          });
+        }
+        const val = p.value;
+        if (!xacValue && val && typeof val === 'object' && 'groups' in val && 'modelOptions' in val && 'effortIndex' in val) {
+          xacValue = val;
+        }
+      }
+      mf = mf.return;
+    }
+    const outermost = modelSelCandidates.length ? modelSelCandidates[modelSelCandidates.length - 1] : null;
+    const rawSetSelectedModel = outermost ? outermost.setSelectedModel : null;
+    const setIsOpen = outermost ? outermost.setIsOpen : (xacValue && typeof xacValue.setIsOpen === 'function' ? xacValue.setIsOpen : null);
+
+    let effortGroupFromHook = null;
+    let orchPlannerRows = null;
+    const seenObjs = new Set();
+    const scanChildrenForOrchRows = (node, depth = 0) => {
+      if (!node || typeof node !== 'object' || depth > 14 || seenObjs.has(node) || orchPlannerRows) return;
+      seenObjs.add(node);
+      if (Array.isArray(node)) {
+        for (const ch of node) scanChildrenForOrchRows(ch, depth + 1);
+        return;
+      }
+      if (node.props && typeof node.props === 'object') {
+        if (Array.isArray(node.props.rows) && node.props.rows.some((r) => r && (r.kind === 'family' || r.kind === 'model'))) {
+          orchPlannerRows = node.props.rows;
+          return;
+        }
+        if (node.props.children) scanChildrenForOrchRows(node.props.children, depth + 1);
+      }
+    };
+
+    for (const rf of extraFibers) {
+      if (!rf) continue;
+      if (!effortGroupFromHook) {
+        let hk = rf.memoizedState;
+        let hi = 0;
+        while (hk && hi < 24) {
+          hi++;
+          const st = hk.memoizedState;
+          if (Array.isArray(st) && st[0] && typeof st[0] === 'object' && st[0].effortGroup && st[0].effortGroup.byEffort instanceof Map) {
+            effortGroupFromHook = st[0].effortGroup;
+            break;
+          }
+          hk = hk.next;
+        }
+      }
+      if (!orchPlannerRows && rf.memoizedProps && rf.memoizedProps.children) {
+        scanChildrenForOrchRows(rf.memoizedProps.children, 0);
+      }
+    }
+
+    return { rawSetSelectedModel, setIsOpen, xacValue, effortGroupFromHook, orchPlannerRows };
+  }
+
+  function normalizeEffortLevelKey(rawKey, opt) {
+    const tries = [
+      typeof rawKey === 'string' ? rawKey : '',
+      opt && typeof opt.label === 'string' ? opt.label : '',
+      opt && typeof opt.modelId === 'string' ? opt.modelId : '',
+    ];
+    for (const t of tries) {
+      if (!t) continue;
+      const cls = classifyEffortOptionText(t);
+      if (cls) return cls;
+      const low = t.toLowerCase();
+      if (/(?:extra[_\s-]*high|xhigh|\bmax\b)/i.test(low)) return 'Extra High';
+      if (/[_\s(-]high\b|^high$/i.test(low)) return 'High';
+      if (/[_\s(-](?:medium|med|normal|standard)\b|^medium$/i.test(low)) return 'Medium';
+      if (/[_\s(-](?:low|min|minimal)\b|^low$/i.test(low)) return 'Low';
+    }
+    return null;
+  }
+
+  function mapEffortEntries(byEffortMap) {
+    const order = ['Low', 'Medium', 'High', 'Extra High'];
+    const byLevel = new Map();
+    if (!(byEffortMap instanceof Map)) return { byLevel, availableLevels: [] };
+    for (const [k, opt] of byEffortMap.entries()) {
+      if (!opt || opt.disabled) continue;
+      const lvl = normalizeEffortLevelKey(k, opt);
+      if (lvl && !byLevel.has(lvl)) byLevel.set(lvl, opt);
+    }
+    const availableLevels = order.filter((lvl) => byLevel.has(lvl));
+    return { byLevel, availableLevels };
+  }
+
+  function applyEffortDirectNoClose(menu, rowFibers, model, orchSubModel, targetEffort, cardEl, onAppliedLevels) {
+    const handles = findModelSelectorFiberHandles(menu, rowFibers);
+    const { rawSetSelectedModel, xacValue, effortGroupFromHook, orchPlannerRows } = handles;
+    if (!menu || (!rawSetSelectedModel && !(xacValue && xacValue.orchestratorPick))) return false;
+
+    if (model && model.key === 'orchestrator' && xacValue && xacValue.orchestratorPick && typeof xacValue.orchestratorPick.select === 'function') {
+      const targetSubLow = orchSubModel ? orchSubModel.original.toLowerCase() : '';
+      const targetSubKey = orchSubModel ? orchSubModel.key : '';
+      const activePlannerVal = xacValue.orchestratorPick.model;
+      let matchedFamily = null;
+      if (Array.isArray(orchPlannerRows)) {
+        const families = orchPlannerRows.filter((r) => r && r.kind === 'family' && r.group && r.group.byEffort instanceof Map);
+        if (targetSubLow) {
+          matchedFamily = families.find((r) => {
+            const baseLow = String(r.group.base || '').toLowerCase();
+            if (baseLow === targetSubLow || targetSubLow.startsWith(baseLow) || baseLow.startsWith(targetSubLow.slice(0, 12))) return true;
+            for (const opt of r.group.byEffort.values()) {
+              if (opt && opt.label && findCatalogModelByText(opt.label)?.key === targetSubKey) return true;
+            }
+            return false;
+          });
+        }
+        if (!matchedFamily && activePlannerVal !== undefined) {
+          matchedFamily = families.find((r) => Array.from(r.group.byEffort.values()).some((opt) => opt && opt.value === activePlannerVal));
+        }
+      }
+      if (matchedFamily) {
+        const { byLevel, availableLevels } = mapEffortEntries(matchedFamily.group.byEffort);
+        const targetOpt = byLevel.get(targetEffort) || (targetEffort === 'Extra High' ? byLevel.get('High') : null);
+        if (targetOpt) {
+          if (availableLevels.length >= 2 && typeof onAppliedLevels === 'function') {
+            discoveredModelEfforts[getEffectiveEffortCacheKey(model, orchSubModel)] = availableLevels;
+            onAppliedLevels(availableLevels);
+          }
+          withProtectedMenuFocus(menu, cardEl, () => {
+            xacValue.orchestratorPick.select(targetOpt.value);
+            const curSelLow = String((xacValue.selectedModel && xacValue.selectedModel.label) || '').toLowerCase();
+            if (rawSetSelectedModel && !curSelLow.includes('orchestrator')) {
+              const orchOpt = (xacValue.modelOptions || []).find((o) => o && !o.isCustom && !o.disabled && String(o.label || '').toLowerCase().includes('orchestrator'));
+              if (orchOpt) rawSetSelectedModel(orchOpt);
+            }
+          });
+          return { ok: true, availableLevels };
+        }
+      }
+    }
+
+    if (effortGroupFromHook && effortGroupFromHook.byEffort instanceof Map && rawSetSelectedModel) {
+      const { byLevel, availableLevels } = mapEffortEntries(effortGroupFromHook.byEffort);
+      const targetOpt = byLevel.get(targetEffort) || (targetEffort === 'Extra High' ? byLevel.get('High') : null);
+      if (targetOpt) {
+        if (availableLevels.length >= 2 && typeof onAppliedLevels === 'function') {
+          discoveredModelEfforts[getEffectiveEffortCacheKey(model, orchSubModel)] = availableLevels;
+          onAppliedLevels(availableLevels);
+        }
+        withProtectedMenuFocus(menu, cardEl, () => rawSetSelectedModel(targetOpt));
+        return { ok: true, availableLevels };
+      }
+    }
+
+    // Fallback: match effort sibling options from xacValue.modelOptions
+    if (rawSetSelectedModel && xacValue && Array.isArray(xacValue.modelOptions) && model && model.key !== 'orchestrator') {
+      const targetOrigLow = model.original.toLowerCase();
+      const siblings = new Map();
+      for (const opt of xacValue.modelOptions) {
+        if (!opt || opt.disabled || opt.isCustom || !opt.label) continue;
+        const cat = findCatalogModelByText(opt.label);
+        if (!cat || (cat.key !== model.key && cat.original.toLowerCase() !== targetOrigLow)) continue;
+        const lvl = normalizeEffortLevelKey('', opt);
+        if (lvl && !siblings.has(lvl)) siblings.set(lvl, opt);
+      }
+      if (siblings.size >= 2) {
+        const order = ['Low', 'Medium', 'High', 'Extra High'];
+        const availableLevels = order.filter((lvl) => siblings.has(lvl));
+        const targetOpt = siblings.get(targetEffort) || (targetEffort === 'Extra High' ? siblings.get('High') : null);
+        if (targetOpt) {
+          if (typeof onAppliedLevels === 'function') {
+            discoveredModelEfforts[getEffectiveEffortCacheKey(model, orchSubModel)] = availableLevels;
+            onAppliedLevels(availableLevels);
+          }
+          withProtectedMenuFocus(menu, cardEl, () => rawSetSelectedModel(targetOpt));
+          return { ok: true, availableLevels };
+        }
+      }
+    }
+
+    return false;
+  }
+
   function tryApplyEffortViaReactFiberFallback(rowFibers, menu, targetEffort) {
     // 1. Search unmounted/mounted JSX element children inside rowFibers for pre-built effort items
     const visitedObjs = new Set();
@@ -10737,10 +11071,20 @@
 
     const effectiveKey = getEffectiveEffortCacheKey(model, orchSubModel);
     const seq = ++effortApplySeq;
+    const { controllers, rowFibers } = collectRowSubmenuControllers(triggerEl, listParent);
+
+    // 0ms direct Fiber application via unwrapped setSelectedModel / orchestratorPick (never closes the Model menu!)
+    const directRes = applyEffortDirectNoClose(menu, rowFibers, model, orchSubModel, targetEffort, cardEl, onAppliedLevels);
+    if (directRes && directRes.ok) {
+      effortApplyingUntil = Date.now() + 90;
+      setSilentSubmenuMode(false);
+      scheduleSyncModelEffortSlider();
+      setTimeout(fireComplete, 16);
+      return;
+    }
+
     effortApplyingUntil = Date.now() + 750;
     setSilentSubmenuMode(true);
-
-    const { controllers, rowFibers } = collectRowSubmenuControllers(triggerEl, listParent);
     let orchSubControllers = [];
     let orchSubRowFibers = [];
     let orchSubTriggered = false;
@@ -11923,6 +12267,12 @@
               needAppearanceSync = true;
               if (!silentSubmenuActive) {
                 suppressUnexpectedEffortSubmenu(r.target);
+                if (currentLanguage !== 'en') applyUiLanguage(r.target);
+              }
+            } else if (r.attributeName === 'style' || r.attributeName === 'hidden' || r.attributeName === 'aria-hidden' || r.attributeName === 'open') {
+              needAppearanceSync = true;
+              if (currentLanguage !== 'en' && !silentSubmenuActive) {
+                applyUiLanguage(r.target);
               }
             } else if (currentLanguage !== 'en') {
               processUiElementAttrs(r.target);
@@ -12007,7 +12357,7 @@
       subtree: true,
       characterData: true,
       attributes: true,
-      attributeFilter: ['placeholder', 'title', 'aria-label', 'data-state'],
+      attributeFilter: ['placeholder', 'title', 'aria-label', 'data-state', 'style', 'hidden', 'aria-hidden', 'open'],
     });
 
     // Live-detect font or theme attribute/CSS updates on html, body, or head without reload
@@ -12111,6 +12461,8 @@
     safeBootStep('applyCustomModelIcons', applyCustomModelIcons);
     safeBootStep('applyUiLanguage', () => {
       if (currentLanguage !== 'en') applyUiLanguage(document.body);
+      const cloak = document.getElementById('ag-pre-cloak');
+      if (cloak) cloak.remove();
     });
     safeBootStep('prewarmCustomModelInfoTranslations', prewarmCustomModelInfoTranslations);
     safeBootStep('hideInjectedSystemPrompts', () => hideInjectedSystemPrompts(document.body));

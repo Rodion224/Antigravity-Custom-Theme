@@ -8,6 +8,33 @@
 
   window.__AG_RUST_HOST__ = true;
 
+  try {
+    const rawStore = localStorage.getItem('ag_custom_model_names_v1');
+    if (rawStore && rawStore.includes('"__language__":"') && !rawStore.includes('"__language__":"en"')) {
+      const attachCloak = () => {
+        const rootEl = document.documentElement;
+        if (!rootEl || document.getElementById('ag-pre-cloak')) return Boolean(rootEl);
+        const cloak = document.createElement('style');
+        cloak.id = 'ag-pre-cloak';
+        cloak.textContent = 'body{opacity:0!important}';
+        rootEl.appendChild(cloak);
+        setTimeout(() => {
+          try {
+            const el = document.getElementById('ag-pre-cloak');
+            if (el) el.remove();
+          } catch {}
+        }, 180);
+        return true;
+      };
+      if (!attachCloak()) {
+        const cloakObs = new MutationObserver(() => {
+          if (attachCloak()) cloakObs.disconnect();
+        });
+        cloakObs.observe(document, { childList: true });
+      }
+    }
+  } catch {}
+
   function makeCoalescedSaver(channel) {
     let inFlight = false;
     let queued = null;

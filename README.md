@@ -44,6 +44,15 @@ All customizations run locally, adapt dynamically to Antigravity's active light/
 - **Automatic Theme & Palette Sync**:
   - Continuously samples Antigravity's live background, card, border, control, and accent CSS variables so every custom widget blends natively into Light, Dark, and custom preset themes.
 
+### Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for detailed release history (`v2.0.1` latest).
+
+#### Highlights in `v2.0.1`
+- **Keep Model Menu Open on Effort Selection**: Selecting Reasoning Effort on the vertical slider updates both regular models and Orchestrator submodels immediately without closing the Model menu.
+- **Complete Topbar & Model/Plan Localization**: Added 0ms translations for `"Open IDE"`, `"Open Antigravity IDE"`, `"Open in Antigravity IDE"`, Google AI trial/upgrade footers (`"Google AI Pro · Trial"`, `"Start paid Pro for Argon & Neon"`), modes, and Settings controls across all 10 languages.
+- **Zero-Flash Translation Startup & Tab Switching**: Removed the 350ms preload boot delay in Electron `app.asar`, pre-injected `auto_i18n_cache.json` before paint, added brief pre-paint cloaking on non-English launches for both Electron and [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust), and made hidden Settings tab/attribute switches translate synchronously.
+
 ### Repository Structure
 
 ```text
@@ -160,6 +169,15 @@ Licensed under **GNU General Public License v3.0 ([LICENSE](LICENSE))** — see 
   - Показывает прогресс в реальном времени и кнопку `Open folder` для открытия готового `.zip` в Проводнике.
 - **Живая адаптация под темы и акценты**:
   - Автоматически считывает текущие цвета фона, карточек, границ, контролов и акцента из темы Antigravity (включая кастомные темы вроде Everforest, Dracula и т. д.), чтобы все добавленные панели и кнопки выглядели как родная часть интерфейса.
+
+### История изменений
+
+Полный список изменений смотрите в [CHANGELOG.md](CHANGELOG.md) (актуальная версия `v2.0.1`).
+
+#### Что нового в `v2.0.1`
+- **Меню моделей не закрывается при выборе Effort**: смена уровня рассуждения на боковом слайдере обновляет модель и Orchestrator мгновенно без закрытия панели выбора моделей.
+- **Полный перевод верхней панели, планов и настроек**: добавлен мгновенный перевод кнопок `Open IDE`, `Open Antigravity IDE`, футера подписки (`Google AI Pro · Пробная версия`, `Оформите Pro для Argon и Neon`), режимов и пунктов настроек на все 10 языков.
+- **Устранено мерцание оригинального текста перед переводом**: убрана задержка загрузки 350мс в Electron (`app.asar`), предзагружается `auto_i18n_cache.json` до рендера, добавлено pre-paint скрытие при неанглийском языке для Electron и [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust), а вкладки и всплывающие элементы переводятся синхронно без задержки.
 
 ### Структура репозитория
 
