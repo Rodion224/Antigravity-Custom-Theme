@@ -1,0 +1,27 @@
+# Build artifacts, release outputs & compiled binaries
+*.exe
+*.dll
+*.pdb
+**/target/
+/dist/
+/releases/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Temp / atomic write files
+*.tmp
+*.json.tmp
+*.asar.tmp
+*.backup
+
+# Personal user config & caches (never commit user data)
+model_names.json
+auto_i18n_cache.json
+*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

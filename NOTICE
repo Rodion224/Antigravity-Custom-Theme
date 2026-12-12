@@ -1,0 +1,18 @@
+Antigravity Custom Theme & Bulk Chat Exporter
+Copyright (C) 2026 Rodion224
+License: GNU General Public License v3.0 (see LICENSE)
+
+Original Author: Rodion224
+
+In accordance with GNU GPL v3.0:
+1. Any redistribution, fork, or derivative work (in source or binary form,
+   including compiled .exe builds) must retain this copyright & attribution
+   notice and the full GNU GPL v3.0 LICENSE file.
+2. Any modified version must carry prominent notices stating that you changed
+   the files and the date of any change, without misrepresenting the modified
+   work as the original or erasing the original author attribution (Rodion224).
+3. All derivative distributions must also be licensed under GNU GPL v3.0 with
+   corresponding source code made available.
+
+Supported Rust client integration:
+- Cheburektt/antigravity-rust (https://github.com/Cheburektt/antigravity-rust)
