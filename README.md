@@ -46,12 +46,14 @@ All customizations run locally, adapt dynamically to Antigravity's active light/
 
 ### Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for detailed release history (`v2.0.1` latest).
+See [CHANGELOG.md](CHANGELOG.md) for detailed release history (`v2.1.5` latest).
 
-#### Highlights in `v2.0.1`
-- **Keep Model Menu Open on Effort Selection**: Selecting Reasoning Effort on the vertical slider updates both regular models and Orchestrator submodels immediately without closing the Model menu.
-- **Complete Topbar & Model/Plan Localization**: Added 0ms translations for `"Open IDE"`, `"Open Antigravity IDE"`, `"Open in Antigravity IDE"`, Google AI trial/upgrade footers (`"Google AI Pro · Trial"`, `"Start paid Pro for Argon & Neon"`), modes, and Settings controls across all 10 languages.
-- **Zero-Flash Translation Startup & Tab Switching**: Removed the 350ms preload boot delay in Electron `app.asar`, pre-injected `auto_i18n_cache.json` before paint, added brief pre-paint cloaking on non-English launches for both Electron and [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust), and made hidden Settings tab/attribute switches translate synchronously.
+#### Highlights in `v2.1.5`
+- **Account Statistics in Settings → Account**: Real usage stats from local Antigravity databases (`Sessions`, `Messages`, `Total tokens`, official `API Cost`, `Active days`, `Streak`, `Peak hour`, `Favorite model`), 20-week heatmap with themed opaque tooltip, per-account model hiding, unified `Gemini 4` ↔ `Gemini` names, and fast disk/WAL + `localStorage` caching for both Electron and [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust).
+- **Orchestrator & Custom Models Fixes**: Custom models now appear reliably in Orchestrator, the composer button and menu row display the selected custom model name, and the Effort slider syncs properly with Orchestrator custom models.
+- **5-Level Effort & Google AI Studio API Key Support**: Added `Minimal` below `Low` (`Minimal`, `Low`, `Medium`, `High`, `Extra High`) with live React Fiber effort discovery for `Helium` and API-key models.
+- **Expanded UI Translations**: Translated Sign-in, error/verification banners above the prompt box, and `Select plan` screens; stopped standalone model names (like `Claude Opus 5.5`) from being auto-translated.
+- **Improved Patcher GUI**: Redesigned Antigravity-styled installer with persisted theme/language, fixed Windows 11 taskbar icon, accurate `v2.1.5` version tracking, and path-verified closing of only the targeted `Antigravity.exe` / `antigravity-rust.exe` process (never touching Discord).
 
 ### Repository Structure
 
@@ -176,12 +178,14 @@ Licensed under **GNU General Public License v3.0 ([LICENSE](LICENSE))** — see 
 
 ### История изменений
 
-Полный список изменений смотрите в [CHANGELOG.md](CHANGELOG.md) (актуальная версия `v2.0.1`).
+Полный список изменений смотрите в [CHANGELOG.md](CHANGELOG.md) (актуальная версия `v2.1.5`).
 
-#### Что нового в `v2.0.1`
-- **Меню моделей не закрывается при выборе Effort**: смена уровня рассуждения на боковом слайдере обновляет модель и Orchestrator мгновенно без закрытия панели выбора моделей.
-- **Полный перевод верхней панели, планов и настроек**: добавлен мгновенный перевод кнопок `Open IDE`, `Open Antigravity IDE`, футера подписки (`Google AI Pro · Пробная версия`, `Оформите Pro для Argon и Neon`), режимов и пунктов настроек на все 10 языков.
-- **Устранено мерцание оригинального текста перед переводом**: убрана задержка загрузки 350мс в Electron (`app.asar`), предзагружается `auto_i18n_cache.json` до рендера, добавлено pre-paint скрытие при неанглийском языке для Electron и [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust), а вкладки и всплывающие элементы переводятся синхронно без задержки.
+#### Что нового в `v2.1.5`
+- **Статистика аккаунта (Настройки → Аккаунт)**: реальные метрики из локальных баз Antigravity (`Сессии`, `Сообщения`, `Всего токенов`, `Цена по API`, `Активных дней`, `Серия`, `Пиковый час`, `Любимая модель`), тепловая карта за 20 недель с непрозрачным тултипом под тему, скрытие моделей с прошлых аккаунтов, объединение `Gemini 4` ↔ `Gemini` и быстрое кэширование (диск/WAL + `localStorage`) для Electron и [`Cheburektt/antigravity-rust`](https://github.com/Cheburektt/antigravity-rust).
+- **Фикс Orchestrator и кастомных моделей**: кастомные модели отображаются в списке Orchestrator, кнопка под полем ввода и меню показывают выбранную фейк-модель, а слайдер эффорта корректно синхронизируется с ней.
+- **5 уровней эффорта и API-ключ Google AI Studio**: добавлен уровень `Minimal` (`Мин.`) ниже `Low` и автоопределение уровней для `Helium` и моделей по API-ключу.
+- **Расширенный перевод интерфейса**: переведены экран входа, баннеры ошибок/`verification` над полем ввода и экран выбора плана (`Select plan`); модели вроде `Claude Opus 5.5` больше не переводятся.
+- **Обновлённый и исправленный GUI патчера**: свежий дизайн в стиле Antigravity, сохранение темы и языка, фикс иконки в панели задач Windows 11, точное определение версии `v2.1.5` и закрытие только выбранного `Antigravity.exe` / `antigravity-rust.exe` (без затрагивания Discord).
 
 ### Структура репозитория
 

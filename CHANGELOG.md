@@ -8,6 +8,56 @@
 
 ---
 
+## [v2.1.5] - 2026-12-20
+
+### English
+- **New — Account Statistics in Settings → Account**:
+  - Added a real-time **Account Statistics** panel at the top of **Settings → Account** (above **General**) reading local Antigravity databases (`conversations/*.db` + `conversation_summaries.db`): `Sessions`, `Messages`, `Total tokens`, official `API Cost` in USD, `Active days`, `Streak`, `Peak hour`, and `Favorite model`.
+  - Includes `Overview` / `Models` / `Recent` tabs, `All` / `30d` / `7d` period filters, a 20-week log-scaled activity heatmap with an opaque themed tooltip, and a **Refresh** button with spin/status feedback.
+  - Supports hiding models from previous accounts per email (`×` in **Models**, with **Restore hidden models**) and unifies renamed `Gemini 4` ↔ `Gemini` entries (`Gemini 4 Neon` → `Gemini Neon`, etc.).
+  - Optimized with an incremental disk cache (`stats_cache_v1.json`) tracking live SQLite `-wal` writes, lazy imports, and instant `localStorage` rendering with background refresh. Works in both Official Antigravity (Electron) and **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)**.
+- **Fix — Orchestrator & Custom Models**:
+  - Fixed custom/virtual models not appearing inside the Orchestrator sub-model picker (`[data-testid="orchestrator-picker-row"]` detection and version-normalized base model key matching).
+  - Fixed the composer button and main Model menu row showing the underlying model instead of the selected Orchestrator custom model.
+  - Fixed Effort slider synchronization so switching Effort updates and persists the custom model's effort cleanly in both the submenu and composer button.
+- **New — 5-Level Effort Slider & Google AI Studio API Key Support**:
+  - Added a dedicated `Minimal` effort level below `Low` (`Minimal`, `Low`, `Medium`, `High`, `Extra High`) with `#38bdf8` styling and `Min` / `Мин.` label.
+  - Added support for `Helium` and Google AI Studio API key models via live React Fiber effort level detection.
+- **New & Fix — Expanded Antigravity UI Translations**:
+  - Added translations for Sign-in / onboarding screens, error and verification banners above the prompt input (`Verification required`, `Verify your account`, `Quota exceeded`, `Retry`, etc.), and `Select plan` screens.
+  - Fixed standalone model names (e.g. `Claude Opus 5.5`, `Claude Sonnet 5.5`) accidentally getting auto-translated due to decimal dots in version numbers, and purged stale entries from `auto_i18n_cache.json`.
+- **Improved & Fixed — Redesigned Patcher GUI (`AntigravityCustomThemeInstaller.exe`)**:
+  - Refreshed Antigravity-styled UI with compact repository links, Settings-only update check, and an `Update` chip in the header when a newer release exists.
+  - Fixed the Windows 11 taskbar / running-window icon (`with_taskbar_icon`, Win32 `GCLP_HICON` / `WM_SETICON`, standard BMP+PNG `app.ico`).
+  - Added persistent installer preferences (`dark`/`light` theme and `ru`/`en` language in `~/.gemini/config/installer_settings.json`).
+  - Fixed installed version detection and stamping for both Electron (`AG_THEME_VER`) and Rust (`addon.json`).
+  - Replaced `taskkill` with surgical Win32 path-verified process termination so installing/updating closes only the selected `Antigravity.exe` and/or `antigravity-rust.exe` (and never touches Discord or unrelated apps).
+
+### Русский
+- **Добавлено — Статистика аккаунта в Настройки → Аккаунт**:
+  - Вверху вкладки **Настройки → Аккаунт** (над разделом **Общие**) добавлена панель реальной статистики из локальных баз Antigravity (`conversations/*.db` + `conversation_summaries.db`): `Сессии`, `Сообщения`, `Всего токенов`, `Цена по API` в долларах по официальным тарифам, `Активных дней`, `Серия`, `Пиковый час` и `Любимая модель`.
+  - Вкладки **Обзор / Модели / Недавние**, фильтры **Всё / 30д / 7д**, логарифмическая тепловая карта за 20 недель с непрозрачным тултипом под тему и кнопка **Обновить** с анимацией и статусом.
+  - Возможность скрывать модели с прошлых аккаунтов для текущего email (`×` во вкладке **Модели** с кнопкой восстановления) и объединение дублей `Gemini 4` ↔ `Gemini` (`Gemini 4 Neon` → `Gemini Neon` и др.).
+  - Оптимизировано с помощью инкрементального кэша на диске (`stats_cache_v1.json`) с учётом живых SQLite `-wal` журналов, ленивых импортов и мгновенного отображения из `localStorage` с фоновым обновлением. Работает в обычном Antigravity (Electron) и **[Cheburektt/antigravity-rust](https://github.com/Cheburektt/antigravity-rust)**.
+- **Исправлено — Оркестратор и кастомные модели**:
+  - Кастомные/виртуальные модели снова корректно отображаются в списке выбора моделей `Orchestrator` (прямой поиск по `[data-testid="orchestrator-picker-row"]` и нормализация ключей базовых моделей).
+  - Кнопка выбора модели под полем ввода и строка `Orchestrator` в главном меню теперь показывают выбранную кастомную модель вместо базовой.
+  - Исправлена синхронизация слайдера `Рассуждение`: смена эффорта сразу обновляет и сохраняет уровень именно для активной кастомной модели Оркестратора.
+- **Добавлено — 5 уровней эффорта и поддержка API-ключа Google AI Studio**:
+  - Добавлен отдельный уровень `Minimal` (`Мин.`) ниже `Low` (полная шкала: `Minimal`, `Low`, `Medium`, `High`, `Extra High`).
+  - Добавлена поддержка моделей `Helium` и моделей по API-ключу Google AI Studio с автоопределением доступных уровней из React Fiber.
+- **Добавлено и исправлено — Расширенный перевод Antigravity**:
+  - Добавлен перевод экрана входа в аккаунт / онбординга, баннеров ошибок и проверки (`verification`) над полем ввода промта и экрана выбора плана (`Select plan`).
+  - Исправлен случайный автоперевод названий моделей с точкой в версии (`Claude Opus 5.5`, `Claude Sonnet 5.5`) с автоматической очисткой кэша.
+- **Улучшено и исправлено — Обновлённый GUI патчера (`AntigravityCustomThemeInstaller.exe`)**:
+  - Обновлённый интерфейс в стиле Antigravity с компактными ссылками на репозитории и проверкой обновлений только в настройках.
+  - Исправлена иконка в панели задач Windows 11 (`with_taskbar_icon`, `GCLP_HICON` / `WM_SETICON`, стандартный BMP+PNG `app.ico`).
+  - Добавлено сохранение темы и языка самого установщика (`~/.gemini/config/installer_settings.json`).
+  - Исправлен точный показ и запись установленной версии (`v2.1.5`) для обоих клиентов (Electron и Rust).
+  - Заменён `taskkill` на точное Win32-закрытие по имени и пути процесса: закрывается только выбранный `Antigravity.exe` и/или `antigravity-rust.exe` (Discord и другие приложения больше не затрагиваются).
+
+---
+
 ## [v2.1.0] - 2026-12-12
 
 ### English

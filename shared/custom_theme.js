@@ -31,6 +31,8 @@
   const LIVE_CATALOG_KEYS_KEY = '__live_catalog_keys__';
   const CHAT_CM_KEY = '__chat_custom_models__';
   const CUSTOM_FONT_KEY = '__custom_font__';
+  const STATS_ACCOUNT_KEY = '__statsCurrentAccount__';
+  const STATS_EXCLUDED_KEY = '__statsExcludedModels__';
   const SOUND_PRESETS = ['codex', 'glass', 'pop', 'chord', 'custom'];
   const DEFAULT_SOUND_SETTINGS = {
     enabled: true,
@@ -346,6 +348,7 @@
     'High': ['Высокий', 'Hoch', 'Élevé', 'Alto', 'Alto', '高', '高', '높음', 'مرتفع'],
     'Extra High': ['Сверхвысокий', 'Sehr hoch', 'Très élevé', 'Muy alto', 'Muito alto', '极高', '最高', '매우 높음', 'مرتفع جدًا'],
     'Extra': ['Макс.', 'Extra', 'Extra', 'Extra', 'Extra', '极高', '最大', '최대', 'فائق'],
+    'Min': ['Мин.', 'Min', 'Min', 'Mín', 'Mín', '极简', '最小', '최소', 'أدنى'],
     'Effort': ['Рассуждение', 'Aufwand', 'Effort', 'Esfuerzo', 'Esforço', '推理深度', '推論レベル', '추론 강도', 'الجهد'],
 
     // Settings sidebar & tabs
@@ -367,6 +370,40 @@
     'Sign out': ['Выйти', 'Abmelden', 'Se déconnecter', 'Cerrar sesión', 'Sair', '退出登录', 'サインアウト', '로그아웃', 'تسجيل الخروج'],
     'Log out': ['Выйти', 'Abmelden', 'Déconnexion', 'Cerrar sesión', 'Sair', '退出登录', 'ログアウト', '로그아웃', 'تسجيل الخروج'],
     'Sign in': ['Войти', 'Anmelden', 'Se connecter', 'Iniciar sesión', 'Entrar', '登录', 'サインイン', '로그인', 'تسجيل الدخول'],
+    'Sign in with Google': ['Войти через Google', 'Mit Google anmelden', 'Se connecter avec Google', 'Iniciar sesión con Google', 'Entrar com o Google', '使用 Google 登录', 'Google でサインイン', 'Google로 로그인', 'تسجيل الدخول باستخدام Google'],
+    'Continue with Google': ['Продолжить с Google', 'Mit Google fortfahren', 'Continuer avec Google', 'Continuar con Google', 'Continuar com o Google', '使用 Google 继续', 'Google で続行', 'Google로 계속하기', 'المتابعة باستخدام Google'],
+    'Sign in to Antigravity': ['Войдите в Antigravity', 'Bei Antigravity anmelden', 'Connectez-vous à Antigravity', 'Inicia sesión en Antigravity', 'Entre no Antigravity', '登录 Antigravity', 'Antigravity にサインイン', 'Antigravity에 로그인', 'تسجيل الدخول إلى Antigravity'],
+    'Welcome to Antigravity': ['Добро пожаловать в Antigravity', 'Willkommen bei Antigravity', 'Bienvenue sur Antigravity', 'Bienvenido a Antigravity', 'Bem-vindo ao Antigravity', '欢迎使用 Antigravity', 'Antigravity へようこそ', 'Antigravity에 오신 것을 환영합니다', 'مرحبًا بك في Antigravity'],
+    'Sign in to continue': ['Войдите, чтобы продолжить', 'Anmelden, um fortzufahren', 'Connectez-vous pour continuer', 'Inicia sesión para continuar', 'Entre para continuar', '登录以继续', '続行するにはサインインしてください', '계속하려면 로그인하세요', 'سجّل الدخول للمتابعة'],
+    'Waiting for sign in...': ['Ожидание входа...', 'Warte auf Anmeldung...', 'En attente de connexion...', 'Esperando inicio de sesión...', 'Aguardando login...', '正在等待登录...', 'サインインを待っています...', '로그인 대기 중...', 'في انتظار تسجيل الدخول...'],
+    'Cancel sign in': ['Отменить вход', 'Anmeldung abbrechen', 'Annuler la connexion', 'Cancelar inicio de sesión', 'Cancelar login', '取消登录', 'サインインをキャンセル', '로그인 취소', 'إلغاء تسجيل الدخول'],
+    'Sign in again': ['Войти снова', 'Erneut anmelden', 'Se reconnecter', 'Iniciar sesión de nuevo', 'Entrar novamente', '重新登录', '再サインイン', '다시 로그인', 'تسجيل الدخول مجددًا'],
+    'Having trouble signing in?': ['Проблемы со входом?', 'Probleme bei der Anmeldung?', 'Des difficultés à vous connecter ?', '¿Problemas para iniciar sesión?', 'Problemas para entrar?', '登录遇到问题？', 'サインインでお困りですか？', '로그인에 문제가 있나요?', 'هل تواجه مشكلة في تسجيل الدخول؟'],
+    'Open in browser': ['Открыть в браузере', 'Im Browser öffnen', 'Ouvrir dans le navigateur', 'Abrir en el navegador', 'Abrir no navegador', '在浏览器中打开', 'ブラウザーで開く', '브라우저에서 열기', 'فتح في المتصفح'],
+    'Copy link': ['Скопировать ссылку', 'Link kopieren', 'Copier le lien', 'Copiar enlace', 'Copiar link', '复制链接', 'リンクをコピー', '링크 복사', 'نسخ الرابط'],
+    'Use Google AI Studio API key': ['Использовать API-ключ Google AI Studio', 'Google AI Studio API-Schlüssel verwenden', 'Utiliser une clé API Google AI Studio', 'Usar clave API de Google AI Studio', 'Usar chave API do Google AI Studio', '使用 Google AI Studio API 密钥', 'Google AI Studio API キーを使用', 'Google AI Studio API 키 사용', 'استخدام مفتاح API من Google AI Studio'],
+    'Verification required': ['Требуется проверка', 'Bestätigung erforderlich', 'Vérification requise', 'Verificación requerida', 'Verificação necessária', '需要验证', '確認が必要です', '인증 필요', 'مطلوب التحقق'],
+    'Verify your account': ['Подтвердите аккаунт', 'Konto bestätigen', 'Vérifiez votre compte', 'Verifica tu cuenta', 'Verifique sua conta', '验证您的账户', 'アカウントを確認してください', '계정을 인증하세요', 'تحقق من حسابك'],
+    'Complete verification': ['Пройти проверку', 'Bestätigung abschließen', 'Terminer la vérification', 'Completar verificación', 'Concluir verificação', '完成验证', '確認を完了する', '인증 완료', 'إكمال التحقق'],
+    'Verify': ['Пройти проверку', 'Bestätigen', 'Vérifier', 'Verificar', 'Verificar', '验证', '確認', '인증', 'تحقق'],
+    'Verification': ['Проверка', 'Bestätigung', 'Vérification', 'Verificación', 'Verificação', '验证', '確認', '인증', 'التحقق'],
+    'Retry': ['Повторить', 'Erneut versuchen', 'Réessayer', 'Reintentar', 'Tentar novamente', '重试', '再試行', '다시 시도', 'إعادة المحاولة'],
+    'Try again': ['Попробовать снова', 'Erneut versuchen', 'Réessayer', 'Intentar de nuevo', 'Tentar novamente', '再试一次', 'もう一度試す', '다시 시도', 'حاول مرة أخرى'],
+    'Dismiss': ['Закрыть', 'Schließen', 'Fermer', 'Descartar', 'Dispensar', '关闭', '閉じる', '닫기', 'إغلاق'],
+    'Something went wrong': ['Что-то пошло не так', 'Etwas ist schiefgelaufen', 'Une erreur s\'est produite', 'Algo salió mal', 'Algo deu errado', '出了点问题', '問題が発生しました', '문제가 발생했습니다', 'حدث خطأ ما'],
+    'An error occurred': ['Произошла ошибка', 'Ein Fehler ist aufgetreten', 'Une erreur est survenue', 'Ocurrió un error', 'Ocorreu um erro', '发生错误', 'エラーが発生しました', '오류가 발생했습니다', 'حدث خطأ'],
+    'Quota exceeded': ['Квота исчерпана', 'Kontingent erschöpft', 'Quota dépassé', 'Cuota excedida', 'Cota excedida', '配额已用尽', 'クォータを超過しました', '할당량 초과', 'تم تجاوز الحصة'],
+    'Rate limit reached': ['Достигнут лимит запросов', 'Anfragelimit erreicht', 'Limite de requêtes atteinte', 'Límite de solicitudes alcanzado', 'Limite de solicitações atingido', '已达速率限制', 'レート制限に達しました', '요청 한도 도달', 'تم الوصول إلى حد الطلبات'],
+    'Model quota limit reached': ['Достигнут лимит квоты модели', 'Modellkontingent erreicht', 'Limite de quota du modèle atteinte', 'Límite de cuota del modelo alcanzado', 'Limite de cota do modelo atingido', '已达模型配额限制', 'モデルのクォータ制限に達しました', '모델 할당량 한도 도달', 'تم الوصول إلى حد حصة النموذج'],
+    'Please verify your account to continue.': ['Пожалуйста, подтвердите аккаунт, чтобы продолжить.', 'Bitte bestätige dein Konto, um fortzufahren.', 'Veuillez vérifier votre compte pour continuer.', 'Por favor, verifica tu cuenta para continuar.', 'Verifique sua conta para continuar.', '请验证您的账户以继续。', '続行するにはアカウントを確認してください。', '계속하려면 계정을 인증하세요.', 'يرجى التحقق من حسابك للمتابعة.'],
+    'Please complete verification to continue.': ['Пожалуйста, пройдите проверку, чтобы продолжить.', 'Bitte schließe die Bestätigung ab, um fortzufahren.', 'Veuillez terminer la vérification pour continuer.', 'Por favor, completa la verificación para continuar.', 'Conclua a verificação para continuar.', '请完成验证以继续。', '続行するには確認を完了してください。', '계속하려면 인증을 완료하세요.', 'يرجى إكمال التحقق للمتابعة.'],
+    'Reconnect': ['Переподключить', 'Erneut verbinden', 'Reconnecter', 'Reconectar', 'Reconectar', '重新连接', '再接続', '다시 연결', 'إعادة الاتصال'],
+    'Continue': ['Продолжить', 'Fortfahren', 'Continuer', 'Continuar', 'Continuar', '继续', '続行', '계속', 'متابعة'],
+    'Select plan': ['Выбор плана', 'Plan auswählen', 'Sélectionner un forfait', 'Seleccionar plan', 'Selecionar plano', '选择方案', 'プランを選択', '요금제 선택', 'اختر الخطة'],
+    'Your plans': ['Ваши планы', 'Deine Pläne', 'Vos forfaits', 'Tus planes', 'Seus planos', '您的方案', 'ご利用のプラン', '내 요금제', 'خططك'],
+    'Higher usage limits, billed through Google One': ['Повышенные лимиты использования, оплата через Google One', 'Höhere Nutzungslimits, abgerechnet über Google One', 'Limites d\'utilisation plus élevées, facturé via Google One', 'Límites de uso más altos, facturado a través de Google One', 'Limites de uso mais altos, cobrado pelo Google One', '更高的使用额度，通过 Google One 计费', 'より高い利用上限、Google One 経由で請求', '더 높은 사용 한도, Google One을 통해 청구', 'حدود استخدام أعلى، تتم الفوترة عبر Google One'],
+    'Other plan options': ['Другие варианты планов', 'Weitere Planoptionen', 'Autres options de forfait', 'Otras opciones de plan', 'Outras opções de plano', '其他方案选项', 'その他のプランオプション', '기타 요금제 옵션', 'خيارات الخطط الأخرى'],
+    'I have a Gemini Enterprise plan or a Google Cloud project': ['У меня есть план Gemini Enterprise или проект Google Cloud', 'Ich habe einen Gemini Enterprise-Plan oder ein Google Cloud-Projekt', 'J\'ai un forfait Gemini Enterprise ou un projet Google Cloud', 'Tengo un plan Gemini Enterprise o un proyecto de Google Cloud', 'Tenho um plano Gemini Enterprise ou um projeto do Google Cloud', '我有 Gemini Enterprise 方案或 Google Cloud 项目', 'Gemini Enterprise プランまたは Google Cloud プロジェクトを持っています', 'Gemini Enterprise 요금제 또는 Google Cloud 프로젝트가 있습니다', 'لدي خطة Gemini Enterprise أو مشروع Google Cloud'],
 
     // Settings -> Appearance
     'Configure the agent\'s visual theme and display preferences.': ['Настройте тему оформления и параметры отображения агента.', 'Visuelles Design und Anzeigeeinstellungen des Agenten konfigurieren.', 'Configurez le thème visuel et les préférences d\'affichage de l\'agent.', 'Configura el tema visual y las preferencias de visualización del agente.', 'Configure o tema visual e as preferências de exibição do agente.', '配置智能体的视觉主题和显示偏好。', 'エージェントのビジュアルテーマと表示設定を構成します。', '에이전트의 시각적 테마와 표시 환경설정을 구성합니다.', 'اضبط السمة المرئية وتفضيلات العرض للوكيل.'],
@@ -402,6 +439,32 @@
     'Open folder': ['Открыть папку', 'Ordner öffnen', 'Ouvrir le dossier', 'Abrir carpeta', 'Abrir pasta', '打开文件夹', 'フォルダーを開く', '폴더 열기', 'فتح المجلد'],
     'Export cancelled': ['Экспорт отменён', 'Export abgebrochen', 'Exportation annulée', 'Exportación cancelada', 'Exportação cancelada', '导出已取消', 'エクスポートがキャンセルされました', '내보내기 취소됨', 'تم إلغاء التصدير'],
     'Export failed': ['Ошибка экспорта', 'Export fehlgeschlagen', 'Échec de l\'exportation', 'Error de exportación', 'Falha na exportação', '导出失败', 'エクスポートに失敗しました', '내보내기 실패', 'فشل التصدير'],
+    'Account Statistics': ['Статистика аккаунта', 'Kontostatistik', 'Statistiques du compte', 'Estadísticas de la cuenta', 'Estatísticas da conta', '账户统计', 'アカウント統計', '계정 통계', 'إحصائيات الحساب'],
+    'Usage across all local conversations and official API cost estimate.': ['Реальная статистика по всем локальным чатам и расчёт стоимости по официальным ценам API.', 'Nutzung über alle lokalen Chats und geschätzte API-Kosten.', 'Utilisation sur toutes les discussions locales et coût API estimé.', 'Uso en todos los chats locales y costo estimado de API.', 'Uso em todas as conversas locais e custo estimado de API.', '所有本地对话的使用统计与官方 API 费用估算。', 'すべてのローカル会話の使用状況と公式 API 料金の概算。', '모든 로컬 대화의 사용량과 공식 API 비용 추정치입니다.', 'إحصائيات الاستخدام عبر جميع المحادثات المحلية وتكلفة API التقديرية.'],
+    'Overview': ['Обзор', 'Übersicht', 'Aperçu', 'Resumen', 'Resumo', '概览', '概要', '개요', 'نظرة عامة'],
+    'StatsModels': ['Модели', 'Modelle', 'Modèles', 'Modelos', 'Modelos', '模型', 'モデル', '모델', 'النماذج'],
+    'Recent': ['Недавние', 'Kürzlich', 'Récents', 'Recientes', 'Recentes', '最近', '最近', '최근', 'الأخيرة'],
+    'AllTime': ['Всё', 'Alle', 'Tout', 'Todo', 'Tudo', '全部', '全期間', '전체', 'الكل'],
+    '30d': ['30д', '30T', '30j', '30d', '30d', '30天', '30日', '30일', '30ي'],
+    '7d': ['7д', '7T', '7j', '7d', '7d', '7天', '7日', '7일', '7ي'],
+    'Sessions': ['Сессии', 'Sitzungen', 'Sessions', 'Sesiones', 'Sessões', '会话', 'セッション', '세션', 'الجلسات'],
+    'Messages': ['Сообщения', 'Nachrichten', 'Messages', 'Mensajes', 'Mensagens', '消息', 'メッセージ', '메시지', 'الرسائل'],
+    'Total tokens': ['Всего токенов', 'Tokens gesamt', 'Total des jetons', 'Tokens totales', 'Total de tokens', '总 Token', '合計トークン', '총 토큰', 'إجمالي الرموز'],
+    'API Cost': ['Цена по API', 'API-Kosten', 'Coût API', 'Costo API', 'Custo API', 'API 费用', 'API 料金', 'API 비용', 'تكلفة API'],
+    'Active days': ['Активных дней', 'Aktive Tage', 'Jours actifs', 'Días activos', 'Dias ativos', '活跃天数', 'アクティブ日数', '활동 일수', 'الأيام النشطة'],
+    'Streak': ['Серия (тек. / макс.)', 'Serie (akt. / max.)', 'Série (act. / max.)', 'Racha (act. / máx.)', 'Sequência (atual / máx.)', '连续天数', '連続日数', '연속 일수', 'السلسلة'],
+    'Peak hour': ['Пиковый час', 'Spitzenstunde', 'Heure de pointe', 'Hora pico', 'Hora de pico', '高峰时段', 'ピーク時間', '피크 시간', 'ساعة الذروة'],
+    'Favorite model': ['Любимая модель', 'Lieblingsmodell', 'Modèle favori', 'Modelo favorito', 'Modelo favorito', '最常用模型', 'お気に入りモデル', '자주 쓰는 모델', 'النموذج المفضل'],
+    'Recent activity': ['Недавняя активность', 'Letzte Aktivität', 'Activité récente', 'Actividad reciente', 'Atividade recente', '最近活动', '最近のアクティビティ', '최근 활동', 'النشاط الأخير'],
+    'Refresh': ['Обновить', 'Aktualisieren', 'Actualiser', 'Actualizar', 'Atualizar', '刷新', '更新', '새로고침', 'تحديث'],
+    'Loading statistics...': ['Загрузка статистики...', 'Lade Statistik...', 'Chargement des statistiques...', 'Cargando estadísticas...', 'Carregando estatísticas...', '正在加载统计数据...', '統計を読み込み中...', '통계 불러오는 중...', 'جارٍ تحميل الإحصائيات...'],
+    'No conversation data found yet.': ['Пока нет данных о диалогах.', 'Noch keine Gesprächsdaten gefunden.', 'Aucune donnée de conversation trouvée.', 'Aún no hay datos de conversaciones.', 'Ainda não há dados de conversas.', '暂未找到对话数据。', '会話データはまだありません。', '아직 대화 데이터가 없습니다.', 'لا توجد بيانات محادثات بعد.'],
+    'statsIn': ['вх.', 'Ein', 'Entrée', 'ent.', 'ent.', '输入', '入力', '입력', 'إدخال'],
+    'statsOut': ['исх.', 'Aus', 'Sortie', 'sal.', 'saí.', '输出', '出力', '출력', 'إخراج'],
+    'statsCache': ['кэш', 'Cache', 'Cache', 'caché', 'cache', '缓存', 'キャッシュ', '캐시', 'ذاكرة'],
+    'statsReqs': ['запр.', 'Anfr.', 'req.', 'sol.', 'req.', '次请求', '回', '요청', 'طلب'],
+    'statsTokens': ['токенов', 'Tokens', 'jetons', 'tokens', 'tokens', '个 token', 'トークン', '토큰', 'رمز'],
+    'statsOfficialRates': ['по офиц. тарифам', 'offizielle API-Preise', 'tarifs API officiels', 'tarifas oficiales API', 'tarifas oficiais API', '按官方 API 价格', '公式 API 料金', '공식 API 요금 기준', 'حسب أسعار API الرسمية'],
 
     // Common settings controls & marketplace
     'Startup': ['Запуск', 'Start', 'Démarrage', 'Inicio', 'Inicialização', '启动', '起動', '시작', 'بدء التشغيل'],
@@ -830,7 +893,9 @@
   }
 
   function inferDefaultEfforts(name) {
-    if (/gemini/i.test(String(name || ''))) return ['Low', 'Medium', 'High', 'Extra High'];
+    const s = String(name || '');
+    if (/helium/i.test(s)) return ['Minimal', 'Low', 'Medium', 'High'];
+    if (/gemini/i.test(s)) return ['Low', 'Medium', 'High', 'Extra High'];
     return ['Low', 'Medium', 'High'];
   }
 
@@ -961,6 +1026,8 @@
     let liveCatalogKeys = [];
     let rawChatCustomModels = {};
     let customFontId = 'default';
+    let statsCurrentAccount = '';
+    let statsExcludedModels = {};
     if (raw && typeof raw === 'object') {
       for (const [k, v] of Object.entries(raw)) {
         if (k === ICONS_KEY && v && typeof v === 'object') {
@@ -993,6 +1060,10 @@
           rawChatCustomModels = v;
         } else if (k === CUSTOM_FONT_KEY && typeof v === 'string' && CUSTOM_FONTS.some((f) => f.id === v)) {
           customFontId = v;
+        } else if (k === STATS_ACCOUNT_KEY && typeof v === 'string') {
+          statsCurrentAccount = v.trim().toLowerCase();
+        } else if (k === STATS_EXCLUDED_KEY && v && typeof v === 'object') {
+          statsExcludedModels = Object.assign({}, v);
         } else if (k === SOUND_SETTINGS_KEY && v && typeof v === 'object') {
           const parsedVol = typeof v.volume === 'number' && !Number.isNaN(v.volume) ? Math.max(0, Math.min(1, v.volume)) : DEFAULT_SOUND_SETTINGS.volume;
           soundSettings = {
@@ -1064,6 +1135,8 @@
       liveCatalogKeys,
       chatCustomModels,
       customFontId,
+      statsCurrentAccount,
+      statsExcludedModels,
     };
   }
 
@@ -1077,6 +1150,12 @@
     }
     if (customFontId && customFontId !== 'default') {
       payload[CUSTOM_FONT_KEY] = customFontId;
+    }
+    if (statsCurrentAccount) {
+      payload[STATS_ACCOUNT_KEY] = statsCurrentAccount;
+    }
+    if (Object.keys(statsExcludedModels).length > 0) {
+      payload[STATS_EXCLUDED_KEY] = Object.assign({}, statsExcludedModels);
     }
     if (customModels.length > 0) {
       payload[CUSTOM_MODELS_KEY] = customModels.map((cm) => Object.assign({}, cm));
@@ -1136,6 +1215,8 @@
   let liveCatalogKeys = [];
   let chatCustomModels = {};
   let customFontId = 'default';
+  let statsCurrentAccount = '';
+  let statsExcludedModels = {};
 
   const initialParsed = extractNamesAndIcons(loadRawStore());
   customModelNames = initialParsed.names;
@@ -1151,6 +1232,8 @@
   liveCatalogKeys = initialParsed.liveCatalogKeys || [];
   chatCustomModels = initialParsed.chatCustomModels || {};
   customFontId = initialParsed.customFontId || 'default';
+  statsCurrentAccount = initialParsed.statsCurrentAccount || '';
+  statsExcludedModels = initialParsed.statsExcludedModels || {};
 
   function registerDiscoveredModel(originalName, detectedEffort = null, insertAtIdx = -1, allowSameNameAsVirtual = false) {
     const clean = String(originalName || '').replace(/\s+/g, ' ').trim();
@@ -1573,6 +1656,12 @@
   };
 
   let autoI18nCache = {};
+  function isStandaloneModelNameKey(norm) {
+    if (!norm || norm.length > 56) return false;
+    if (/[.!?](?:\s|$)/.test(norm)) return false;
+    if (/^(?:Claude|Gemini|GPT|OpenAI|Anthropic|Orchestrator|Opus|Sonnet|Haiku|Helium)\b/i.test(norm)) return true;
+    return /\b(?:claude|opus|sonnet|haiku|helium)\b/i.test(norm) && !/\b(?:error|limit|quota|plan|verify|account|upgrade|enterprise|project)\b/i.test(norm);
+  }
   try {
     if (window.__AG_INITIAL_I18N_CACHE__ && typeof window.__AG_INITIAL_I18N_CACHE__ === 'object') {
       autoI18nCache = Object.assign({}, window.__AG_INITIAL_I18N_CACHE__);
@@ -1581,6 +1670,15 @@
       if (rawCache) {
         const parsed = JSON.parse(rawCache);
         if (parsed && typeof parsed === 'object') autoI18nCache = parsed;
+      }
+    }
+    // Purge any stale auto-translated standalone model names (e.g. "Claude Opus 5.5" -> "Клод Опус 5.5")
+    for (const [langK, mapVal] of Object.entries(autoI18nCache)) {
+      if (!mapVal || typeof mapVal !== 'object' || langK.startsWith('cm_info_')) continue;
+      for (const k of Object.keys(mapVal)) {
+        if (isStandaloneModelNameKey(k)) {
+          delete mapVal[k];
+        }
       }
     }
   } catch {}
@@ -1615,13 +1713,37 @@
     ) {
       return false;
     }
-    // Tooltips, menus, popovers, dropdowns, header actions (Radix/Floating UI / toolbar)
+    // Tooltips, menus, popovers, dropdowns, alerts, status banners, header actions
     if (
       el.closest(
-        '[role="tooltip"], [role="menu"], [role="menuitem"], [role="menuitemradio"], [role="listbox"], [role="option"], [data-radix-popper-content-wrapper], [data-radix-menu-content], [data-side], [data-testid^="open-editor-"], [data-testid="model-selector-panel"], header, [role="toolbar"]'
+        '[role="tooltip"], [role="menu"], [role="menuitem"], [role="menuitemradio"], [role="listbox"], [role="option"], [role="alert"], [role="status"], [aria-live], [data-radix-popper-content-wrapper], [data-radix-menu-content], [data-side], [data-testid^="open-editor-"], [data-testid="model-selector-panel"], header, [role="toolbar"]'
       )
     ) {
       return true;
+    }
+    // Sign-in / Welcome / Onboarding full-page screen (no sidebar & no chat composer)
+    if (
+      !document.querySelector('aside') &&
+      !document.querySelector('[role="textbox"], [contenteditable="true"]')
+    ) {
+      return true;
+    }
+    // Error / Verification / Quota banner directly above the prompt composer (outside sidebar & chat messages)
+    if (!el.closest('aside, nav')) {
+      let cur = el.parentElement;
+      for (let d = 0; d < 5 && cur && cur !== document.body; d++) {
+        const hasComposerSibling = Boolean(
+          cur.querySelector && cur.querySelector('[role="textbox"], [contenteditable="true"], textarea')
+        );
+        if (hasComposerSibling) {
+          const r = el.getBoundingClientRect();
+          if (r.height > 0 && r.height < 260) {
+            return true;
+          }
+          break;
+        }
+        cur = cur.parentElement;
+      }
     }
     // Settings modal / dialog (works even if the modal doesn't set role="dialog")
     let dialog = el.closest('[role="dialog"], [aria-modal="true"]');
@@ -1641,6 +1763,21 @@
           }
           p = p.parentElement;
         }
+      }
+    }
+    // Fallback for Settings sub-views without Search input (e.g. "Select plan")
+    if (!dialog && !el.closest('aside, nav')) {
+      let cur = el.parentElement;
+      while (cur && cur !== document.body && cur !== document.documentElement) {
+        const r = cur.getBoundingClientRect();
+        if (r.width >= 520 && r.height >= 360 && r.width < window.innerWidth - 40) {
+          const st = getComputedStyle(cur);
+          if (st.position === 'fixed' || st.position === 'absolute' || Number(st.zIndex) >= 10) {
+            dialog = cur;
+            break;
+          }
+        }
+        cur = cur.parentElement;
       }
     }
     if (dialog && dialog.contains(el)) {
@@ -1676,12 +1813,19 @@
     if (/^(?:Antigravity|Google|Google AI(?:\s+\w+)?|Google Sans|Inter|Roboto|JetBrains Mono|Consolas|Geist|OK|UI|UX|API|CLI|MCP|URL|HTTP|HTTPS|JSON|CSS|HTML)$/i.test(norm)) {
       return false;
     }
-    // Skip model names (including truncated ones like "Gemini 4 Neo...")
+    // Skip short standalone model names (including decimal versions like "Claude Opus 5.5" or truncated "Gemini 4 Neo..."),
+    // while still allowing full sentences (ending with punctuation / containing spaces after punctuation) to translate
     const low = norm.toLowerCase();
-    if (/\b(?:gemini|claude|gpt|orchestrator|opus|sonnet)\b/i.test(norm)) return false;
-    for (const m of MODEL_CATALOG) {
-      const cLow = (customModelNames[m.key] || '').trim().toLowerCase();
-      if (low.includes(m.original.toLowerCase()) || (cLow && low.includes(cLow))) return false;
+    if (isStandaloneModelNameKey(norm)) return false;
+    const isShortLabel = norm.length <= 56 && !/[.!?](?:\s|$)/.test(norm);
+    if (isShortLabel && /\b(?:gemini|claude|gpt|orchestrator|opus|sonnet|haiku|helium)\b/i.test(norm) && !/\b(?:plan|project|enterprise|cloud|quota|limit|verify|error|account)\b/i.test(norm)) {
+      return false;
+    }
+    if (isShortLabel) {
+      for (const m of MODEL_CATALOG) {
+        const cLow = (customModelNames[m.key] || '').trim().toLowerCase();
+        if (low === m.original.toLowerCase() || (cLow && low === cLow)) return false;
+      }
     }
     const el = node.nodeType === 1 ? node : node.parentElement;
     if (!isInsideUiChrome(el)) return false;
@@ -3397,6 +3541,8 @@
       #ag-appearance-sound-section *,
       #ag-application-export-section,
       #ag-application-export-section *,
+      #ag-account-stats-section,
+      #ag-account-stats-section *,
       #ag-appearance-language-row,
       #ag-appearance-language-row *,
       #ag-appearance-font-row,
@@ -3423,6 +3569,8 @@
       #ag-appearance-sound-section *,
       #ag-application-export-section,
       #ag-application-export-section *,
+      #ag-account-stats-section,
+      #ag-account-stats-section *,
       #ag-appearance-language-row,
       #ag-appearance-language-row *,
       #ag-appearance-font-row,
@@ -3513,6 +3661,263 @@
         background: var(--ag-t-ctrl-bg);
         overflow: hidden;
       }
+      #ag-account-stats-section {
+        margin-top: 2px;
+        margin-bottom: 24px;
+        width: 100%;
+        box-sizing: border-box;
+        font-family: inherit;
+      }
+      .ag-st-card {
+        background: var(--ag-t-surface);
+        border: 1px solid var(--ag-t-border-subtle);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .ag-st-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .ag-st-seg {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px;
+        border-radius: 8px;
+        background: var(--ag-t-ctrl-bg);
+        border: 1px solid var(--ag-t-border-subtle);
+      }
+      .ag-st-seg-btn {
+        background: transparent;
+        border: 0;
+        color: var(--ag-t-text-secondary);
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 4px 10px;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .ag-st-seg-btn:hover {
+        color: var(--ag-t-text);
+      }
+      .ag-st-seg-btn.active {
+        background: color-mix(in srgb, var(--ag-t-accent, var(--ag-t-text)) 18%, var(--ag-t-card));
+        color: var(--ag-t-text);
+        font-weight: 600;
+      }
+      .ag-st-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      @media (max-width: 680px) {
+        .ag-st-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      .ag-st-metric {
+        background: var(--ag-t-card);
+        border: 1px solid var(--ag-t-border-subtle);
+        border-radius: 8px;
+        padding: 10px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+      }
+      .ag-st-m-label {
+        font-size: 11px;
+        color: var(--ag-t-text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ag-st-m-val {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ag-t-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .ag-st-m-val.ag-st-model-val {
+        font-size: 13.5px;
+        line-height: 1.25;
+        white-space: normal;
+        word-break: break-word;
+      }
+      .ag-st-m-val.ag-st-accent {
+        color: var(--ag-t-accent, var(--ag-t-text));
+      }
+      .ag-st-m-sub {
+        font-size: 10.5px;
+        color: var(--ag-t-text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .ag-st-heatmap {
+        display: grid;
+        grid-template-columns: repeat(20, minmax(0, 1fr));
+        gap: 3px;
+        padding: 4px 0 2px;
+      }
+      .ag-st-hm-col {
+        display: grid;
+        grid-template-rows: repeat(7, 10px);
+        gap: 3px;
+      }
+      .ag-st-hm-cell {
+        border-radius: 2.5px;
+        background: var(--ag-t-ctrl-bg);
+        border: 1px solid color-mix(in srgb, var(--ag-t-border-subtle) 55%, transparent);
+        transition: transform 0.1s ease;
+      }
+      .ag-st-hm-cell:hover {
+        transform: scale(1.25);
+      }
+      .ag-st-hm-cell.l1 { background: color-mix(in srgb, var(--ag-t-accent, #4ade80) 26%, var(--ag-t-ctrl-bg)); }
+      .ag-st-hm-cell.l2 { background: color-mix(in srgb, var(--ag-t-accent, #4ade80) 48%, var(--ag-t-ctrl-bg)); }
+      .ag-st-hm-cell.l3 { background: color-mix(in srgb, var(--ag-t-accent, #4ade80) 72%, var(--ag-t-ctrl-bg)); }
+      .ag-st-hm-cell.l4 { background: var(--ag-t-accent, #4ade80); }
+      .ag-st-foot-note {
+        font-size: 11.5px;
+        color: var(--ag-t-text-secondary);
+        line-height: 1.4;
+      }
+      .ag-st-list {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      .ag-st-row {
+        background: var(--ag-t-card);
+        border: 1px solid var(--ag-t-border-subtle);
+        border-radius: 8px;
+        padding: 9px 11px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .ag-st-row-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .ag-st-row-title {
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--ag-t-text);
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .ag-st-row-meta {
+        font-size: 11.5px;
+        color: var(--ag-t-text-secondary);
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .ag-st-bar {
+        width: 100%;
+        height: 4px;
+        border-radius: 999px;
+        background: var(--ag-t-ctrl-bg);
+        overflow: hidden;
+      }
+      .ag-st-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: var(--ag-t-accent, var(--ag-t-btn-primary-bg));
+      }
+      .ag-st-refresh-btn {
+        background: var(--ag-t-ctrl-bg);
+        color: var(--ag-t-text-secondary);
+        border: 1px solid var(--ag-t-border-subtle);
+        border-radius: 7px;
+        font-family: inherit;
+        font-size: 11.5px;
+        padding: 4px 10px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        transition: color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+      }
+      .ag-st-refresh-btn:hover:not(:disabled) {
+        color: var(--ag-t-text);
+        border-color: color-mix(in srgb, var(--ag-t-accent, var(--ag-t-text)) 40%, transparent);
+      }
+      .ag-st-refresh-btn:disabled {
+        opacity: 0.72;
+        cursor: default;
+      }
+      .ag-st-refresh-btn.loading svg {
+        animation: ag-st-spin 0.8s linear infinite;
+      }
+      .ag-st-hide-btn {
+        background: transparent;
+        border: 0;
+        color: var(--ag-t-text-secondary);
+        font-size: 13px;
+        line-height: 1;
+        padding: 2px 5px;
+        border-radius: 5px;
+        cursor: pointer;
+        opacity: 0.65;
+        transition: opacity 0.12s ease, background 0.12s ease, color 0.12s ease;
+      }
+      .ag-st-hide-btn:hover {
+        opacity: 1;
+        background: var(--ag-t-ctrl-bg);
+        color: var(--ag-t-danger-text);
+      }
+      @keyframes ag-st-spin {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+      #ag-st-tooltip {
+        position: fixed;
+        z-index: 2147483647;
+        pointer-events: none;
+        padding: 7px 11px;
+        border-radius: 10px;
+        background: var(--ag-t-tooltip-bg);
+        color: var(--ag-t-tooltip-text);
+        border: 1px solid var(--ag-t-tooltip-border);
+        box-shadow: var(--ag-t-tooltip-shadow);
+        font-family: var(--ag-ui-font, inherit);
+        font-size: 11.5px;
+        line-height: 1.35;
+        white-space: nowrap;
+        opacity: 0;
+        transform: translateY(3px);
+        transition: opacity 0.12s ease, transform 0.12s ease;
+      }
+      #ag-st-tooltip.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+      #ag-st-tooltip .ag-st-tt-date {
+        font-weight: 600;
+        color: var(--ag-t-text);
+      }
+      #ag-st-tooltip .ag-st-tt-sub {
+        color: var(--ag-t-text-secondary);
+        font-size: 11px;
+      }
       .ag-exp-bar-fill {
         height: 100%;
         width: 0%;
@@ -3538,6 +3943,7 @@
         el.id === 'ag-appearance-model-names' ||
         el.id === 'ag-appearance-sound-section' ||
         el.id === 'ag-application-export-section' ||
+        el.id === 'ag-account-stats-section' ||
         el.id === 'ag-effort-card' ||
         el.id === 'ag-appearance-language-row' ||
         el.id === 'ag-appearance-font-row' ||
@@ -3546,6 +3952,7 @@
         el.id === 'ag-select-menu' ||
         el.id === 'ag-icon-picker-menu' ||
         el.id === 'ag-cm-tooltip' ||
+        el.id === 'ag-st-tooltip' ||
         (el.classList && el.classList.contains('ag-custom-menu-row'))
       ) {
         return true;
@@ -6658,6 +7065,576 @@
   }
 
   // =========================================================================
+  // ACCOUNT STATISTICS PANEL (SETTINGS -> ACCOUNT)
+  // =========================================================================
+  const ACCOUNT_STATS_LS_KEY = 'ag_account_stats_cache_v1';
+  let accountStatsCache = (() => {
+    try {
+      const raw = localStorage.getItem(ACCOUNT_STATS_LS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.ok && parsed.periods) return parsed;
+      }
+    } catch {}
+    return null;
+  })();
+  let accountStatsLoading = false;
+  let accountStatsError = '';
+  let accountStatsTab = 'overview'; // 'overview' | 'models' | 'recent'
+  let accountStatsPeriod = 'all'; // 'all' | '30d' | '7d'
+
+  function isAccountAnchorText(txt) {
+    return (
+      txt === 'Manage your plan, credentials, and general preferences.' ||
+      txt === 'Marketing emails' ||
+      txt.startsWith('Your plan:') ||
+      txt === 'Manage Account' ||
+      txt === 'Sign out'
+    );
+  }
+
+  function findAccountInsertionPoint() {
+    const dialogScope = findOpenSettingsDialog();
+    const rootScope = dialogScope || document;
+    let isAccountTab = false;
+    let isOtherTab = false;
+    let anchorEl = null;
+    let generalEl = null;
+    const candidates = rootScope.querySelectorAll('h1, h2, h3, h4, button, div, span, p, label, summary, a');
+    for (const el of candidates) {
+      if (isInsideOurUi(el)) continue;
+      if (!isElActuallyVisible(el, dialogScope)) continue;
+      const txt = getElOrigText(el);
+      if (
+        !isOtherTab &&
+        el.children.length === 0 &&
+        (txt === 'Manage Antigravity app settings.' ||
+          txt === "Configure the agent's visual theme and display preferences." ||
+          isAppearanceAnchorText(txt))
+      ) {
+        isOtherTab = true;
+      }
+      if (!isAccountTab && el.children.length === 0 && isAccountAnchorText(txt)) {
+        isAccountTab = true;
+        anchorEl = el;
+      }
+      if (!generalEl && el.children.length === 0 && txt === 'General') {
+        generalEl = el;
+      }
+    }
+    if (!isAccountTab || isOtherTab || !anchorEl) return null;
+
+    let scroller = anchorEl.parentElement;
+    while (scroller && scroller !== document.body && scroller !== rootScope) {
+      const st = getComputedStyle(scroller);
+      if (st.overflowY === 'auto' || st.overflowY === 'scroll') break;
+      scroller = scroller.parentElement;
+    }
+    if (scroller && scroller !== document.body) {
+      const nonCustom = Array.from(scroller.children).filter(
+        (c) => c.id !== 'ag-account-stats-section'
+      );
+      const container = nonCustom.length === 1 && nonCustom[0].tagName === 'DIV' ? nonCustom[0] : scroller;
+      let beforeNode = null;
+      if (generalEl && container.contains(generalEl)) {
+        let cur = generalEl;
+        while (cur && cur.parentElement !== container) {
+          cur = cur.parentElement;
+        }
+        if (cur && cur.parentElement === container) {
+          beforeNode = cur;
+        }
+      }
+      if (!beforeNode) {
+        beforeNode = Array.from(container.children).find((c) => c.id !== 'ag-account-stats-section') || null;
+      }
+      return { parent: container, before: beforeNode };
+    }
+    return null;
+  }
+
+  function formatCompactTokens(n) {
+    const num = Number(n || 0);
+    if (num >= 1_000_000_000) return `${(num / 1_000_000_000).toFixed(2)}B`;
+    if (num >= 1_000_000) return `${(num / 1_000_000).toFixed(1)}M`;
+    if (num >= 1_000) return `${(num / 1_000).toFixed(1)}K`;
+    return String(num);
+  }
+
+  function formatUsd(v) {
+    const num = Number(v || 0);
+    if (num >= 100) return `$${num.toFixed(0)}`;
+    if (num >= 1) return `$${num.toFixed(2)}`;
+    return `$${num.toFixed(3)}`;
+  }
+
+  function formatRelativeTime(tsSec) {
+    const diff = Math.max(0, Math.floor(Date.now() / 1000) - Number(tsSec || 0));
+    const isRu = currentLanguage === 'ru';
+    if (diff < 90) return isRu ? 'только что' : 'just now';
+    if (diff < 3600) {
+      const m = Math.floor(diff / 60);
+      return isRu ? `${m} мин назад` : `${m}m ago`;
+    }
+    if (diff < 86400) {
+      const h = Math.floor(diff / 3600);
+      return isRu ? `${h} ч назад` : `${h}h ago`;
+    }
+    const d = Math.floor(diff / 86400);
+    return isRu ? `${d} дн назад` : `${d}d ago`;
+  }
+
+  function detectCurrentAccountEmail() {
+    const emailRe = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/;
+    const scope = findOpenSettingsDialog() || document;
+    const nodes = scope.querySelectorAll('div, span, p');
+    for (const el of nodes) {
+      if (isInsideOurUi(el) || el.children.length > 0) continue;
+      const txt = (el.textContent || '').trim();
+      if (!txt || txt.length > 80 || txt.includes('...')) continue;
+      const m = txt.match(emailRe);
+      if (m) return m[0].toLowerCase();
+    }
+    return statsCurrentAccount || 'default';
+  }
+
+  function syncStatsAccountContext() {
+    const acct = detectCurrentAccountEmail();
+    if (acct && acct !== statsCurrentAccount) {
+      statsCurrentAccount = acct;
+      persistStore();
+      return true;
+    }
+    return false;
+  }
+
+  function setRefreshBtnState(mode) {
+    const btn = document.querySelector('#ag-account-stats-section .ag-st-refresh-btn');
+    if (!btn) return;
+    const isRu = currentLanguage === 'ru';
+    const lbl = btn.querySelector('span');
+    if (mode === 'loading') {
+      btn.disabled = true;
+      btn.classList.add('loading');
+      if (lbl) lbl.textContent = isRu ? 'Обновление...' : 'Refreshing...';
+    } else if (mode === 'done') {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      if (lbl) lbl.textContent = isRu ? 'Обновлено ✓' : 'Updated ✓';
+      setTimeout(() => {
+        if (!accountStatsLoading) setRefreshBtnState('idle');
+      }, 1500);
+    } else {
+      btn.disabled = false;
+      btn.classList.remove('loading');
+      if (lbl) lbl.textContent = tUi('Refresh');
+    }
+  }
+
+  function fetchAccountStats(force = false) {
+    if (accountStatsLoading) return;
+    const acctChanged = syncStatsAccountContext();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const cacheAge = accountStatsCache && accountStatsCache.generatedAt ? nowSec - Number(accountStatsCache.generatedAt) : 999999;
+    if (accountStatsCache && !force && !acctChanged && cacheAge < 30) return;
+    const store = window.__AG_THEME_STORE__;
+    if (!store || typeof store.getAccountStats !== 'function') {
+      accountStatsError = 'Account stats bridge unavailable';
+      return;
+    }
+    accountStatsLoading = true;
+    accountStatsError = '';
+    setRefreshBtnState('loading');
+    if (!accountStatsCache) renderAccountStatsBody();
+    Promise.resolve(store.getAccountStats())
+      .then((res) => {
+        accountStatsLoading = false;
+        if (res && res.ok && res.periods) {
+          accountStatsCache = res;
+          accountStatsError = '';
+          try {
+            localStorage.setItem(ACCOUNT_STATS_LS_KEY, JSON.stringify(res));
+          } catch {}
+          setRefreshBtnState(force ? 'done' : 'idle');
+        } else {
+          accountStatsError = (res && res.error) || 'Failed to load statistics';
+          setRefreshBtnState('idle');
+        }
+        renderAccountStatsBody();
+      })
+      .catch((err) => {
+        accountStatsLoading = false;
+        setRefreshBtnState('idle');
+        accountStatsError = String(err && err.message ? err.message : err);
+        renderAccountStatsBody();
+      });
+  }
+
+  function ensureStatsTooltip() {
+    let tt = document.getElementById('ag-st-tooltip');
+    if (!tt) {
+      tt = document.createElement('div');
+      tt.id = 'ag-st-tooltip';
+      document.body.appendChild(tt);
+    }
+    return tt;
+  }
+
+  function showStatsTooltip(cell, dateStr, subStr) {
+    const tt = ensureStatsTooltip();
+    tt.innerHTML = '';
+    const dEl = document.createElement('div');
+    dEl.className = 'ag-st-tt-date';
+    dEl.textContent = dateStr;
+    const sEl = document.createElement('div');
+    sEl.className = 'ag-st-tt-sub';
+    sEl.textContent = subStr;
+    tt.appendChild(dEl);
+    tt.appendChild(sEl);
+    const rect = cell.getBoundingClientRect();
+    tt.classList.add('visible');
+    const ttRect = tt.getBoundingClientRect();
+    let left = rect.left + rect.width / 2 - ttRect.width / 2;
+    left = Math.max(8, Math.min(window.innerWidth - ttRect.width - 8, left));
+    let top = rect.top - ttRect.height - 8;
+    if (top < 8) top = rect.bottom + 8;
+    tt.style.left = `${Math.round(left)}px`;
+    tt.style.top = `${Math.round(top)}px`;
+  }
+
+  function hideStatsTooltip() {
+    const tt = document.getElementById('ag-st-tooltip');
+    if (tt) tt.classList.remove('visible');
+  }
+
+  function renderAccountStatsBody() {
+    const sec = document.getElementById('ag-account-stats-section');
+    if (!sec) return;
+    const bodyEl = sec.querySelector('.ag-st-body');
+    if (!bodyEl) return;
+
+    sec.querySelectorAll('[data-st-tab]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-st-tab') === accountStatsTab);
+    });
+    sec.querySelectorAll('[data-st-period]').forEach((b) => {
+      b.classList.toggle('active', b.getAttribute('data-st-period') === accountStatsPeriod);
+    });
+
+    if (accountStatsLoading && !accountStatsCache) {
+      bodyEl.innerHTML = `<div class="ag-st-foot-note">${tUi('Loading statistics...')}</div>`;
+      return;
+    }
+    if (accountStatsError && !accountStatsCache) {
+      bodyEl.innerHTML = `<div class="ag-st-foot-note" style="color:var(--ag-t-danger-text)">${accountStatsError}</div>`;
+      return;
+    }
+    const periodData = accountStatsCache && accountStatsCache.periods && accountStatsCache.periods[accountStatsPeriod];
+    if (!periodData || !periodData.messages) {
+      bodyEl.innerHTML = `<div class="ag-st-foot-note">${tUi('No conversation data found yet.')}</div>`;
+      return;
+    }
+
+    const isRu = currentLanguage === 'ru';
+    const dayUnit = isRu ? 'д' : 'd';
+
+    if (accountStatsTab === 'overview') {
+      const fav = periodData.favoriteModel;
+      const metrics = [
+        { label: tUi('Sessions'), val: periodData.sessions.toLocaleString() },
+        { label: tUi('Messages'), val: periodData.messages.toLocaleString() },
+        {
+          label: tUi('Total tokens'),
+          val: formatCompactTokens(periodData.totalTokens),
+          sub: `${formatCompactTokens(periodData.inputTokens)} ${tUi('statsIn')} · ${formatCompactTokens(periodData.outputTokens)} ${tUi('statsOut')}`,
+        },
+        {
+          label: tUi('API Cost'),
+          val: formatUsd(periodData.totalCostUsd),
+          accent: true,
+          sub: tUi('statsOfficialRates'),
+        },
+        { label: tUi('Active days'), val: String(periodData.activeDays) },
+        {
+          label: tUi('Streak'),
+          val: `${periodData.currentStreak}${dayUnit} / ${periodData.bestStreak}${dayUnit}`,
+        },
+        { label: tUi('Peak hour'), val: periodData.peakHour || '00:00' },
+        {
+          label: tUi('Favorite model'),
+          val: fav ? fav.name : '—',
+          isModel: true,
+          sub: fav ? `${fav.requests} ${tUi('statsReqs')}` : '',
+        },
+      ];
+
+      const grid = document.createElement('div');
+      grid.className = 'ag-st-grid';
+      for (const m of metrics) {
+        const card = document.createElement('div');
+        card.className = 'ag-st-metric';
+        const lbl = document.createElement('div');
+        lbl.className = 'ag-st-m-label';
+        lbl.textContent = m.label;
+        const val = document.createElement('div');
+        val.className = 'ag-st-m-val' + (m.accent ? ' ag-st-accent' : '') + (m.isModel ? ' ag-st-model-val' : '');
+        val.textContent = m.val;
+        val.title = m.val;
+        card.appendChild(lbl);
+        card.appendChild(val);
+        if (m.sub) {
+          const sub = document.createElement('div');
+          sub.className = 'ag-st-m-sub';
+          sub.textContent = m.sub;
+          card.appendChild(sub);
+        }
+        grid.appendChild(card);
+      }
+
+      const hm = document.createElement('div');
+      hm.className = 'ag-st-heatmap';
+      hm.addEventListener('mouseleave', hideStatsTooltip);
+      const hmDays = periodData.heatmap || [];
+      const maxLog = Math.max(1, ...hmDays.map((d) => Math.log1p(Number(d.tokens || 0))));
+      for (let col = 0; col < 20; col++) {
+        const colEl = document.createElement('div');
+        colEl.className = 'ag-st-hm-col';
+        for (let row = 0; row < 7; row++) {
+          const item = hmDays[col * 7 + row];
+          const cell = document.createElement('div');
+          cell.className = 'ag-st-hm-cell';
+          if (item && item.tokens > 0) {
+            const ratio = Math.log1p(item.tokens) / maxLog;
+            if (ratio >= 0.85) cell.classList.add('l4');
+            else if (ratio >= 0.68) cell.classList.add('l3');
+            else if (ratio >= 0.48) cell.classList.add('l2');
+            else cell.classList.add('l1');
+            const subTxt = `${formatCompactTokens(item.tokens)} ${tUi('statsTokens')} · ${formatUsd(item.costUsd)} · ${item.requests} ${tUi('statsReqs')}`;
+            cell.addEventListener('mouseenter', () => showStatsTooltip(cell, item.date, subTxt));
+          } else if (item) {
+            const emptyTxt = isRu ? 'Нет активности' : 'No activity';
+            cell.addEventListener('mouseenter', () => showStatsTooltip(cell, item.date, emptyTxt));
+          }
+          colEl.appendChild(cell);
+        }
+        hm.appendChild(colEl);
+      }
+
+      const warPeaceX = Math.max(1, Math.round(periodData.totalTokens / 750_000));
+      const foot = document.createElement('div');
+      foot.className = 'ag-st-foot-note';
+      foot.textContent = isRu
+        ? `Вы использовали ~${warPeaceX}x больше токенов, чем в «Война и мире» · По официальной цене API: ${formatUsd(periodData.totalCostUsd)}`
+        : `You used ~${warPeaceX}x more tokens than "War and Peace" · Official API value: ${formatUsd(periodData.totalCostUsd)}`;
+
+      bodyEl.replaceChildren(grid, hm, foot);
+      return;
+    }
+
+    if (accountStatsTab === 'models') {
+      const list = document.createElement('div');
+      list.className = 'ag-st-list';
+      for (const m of periodData.models || []) {
+        const row = document.createElement('div');
+        row.className = 'ag-st-row';
+
+        const top = document.createElement('div');
+        top.className = 'ag-st-row-top';
+        const title = document.createElement('div');
+        title.className = 'ag-st-row-title';
+        title.textContent = m.name;
+        const meta = document.createElement('div');
+        meta.className = 'ag-st-row-meta';
+        meta.textContent = `${m.sharePct}% · ${formatCompactTokens(m.totalTokens)} · ${formatUsd(m.costUsd)}`;
+        const hideBtn = document.createElement('button');
+        hideBtn.type = 'button';
+        hideBtn.className = 'ag-st-hide-btn';
+        hideBtn.textContent = '×';
+        hideBtn.title = isRu ? 'Скрыть модель из статистики этого аккаунта' : 'Hide model from this account stats';
+        hideBtn.addEventListener('click', () => {
+          const acct = detectCurrentAccountEmail();
+          statsCurrentAccount = acct;
+          const prev = Array.isArray(statsExcludedModels[acct]) ? statsExcludedModels[acct] : [];
+          if (!prev.includes(m.name)) {
+            statsExcludedModels[acct] = [...prev, m.name];
+            persistStore();
+            try { localStorage.removeItem(ACCOUNT_STATS_LS_KEY); } catch {}
+            accountStatsCache = null;
+            fetchAccountStats(true);
+          }
+        });
+        const rightWrap = document.createElement('div');
+        rightWrap.style.cssText = 'display:inline-flex;align-items:center;gap:6px;flex-shrink:0;';
+        rightWrap.appendChild(meta);
+        rightWrap.appendChild(hideBtn);
+        top.appendChild(title);
+        top.appendChild(rightWrap);
+
+        const bar = document.createElement('div');
+        bar.className = 'ag-st-bar';
+        const fill = document.createElement('div');
+        fill.className = 'ag-st-bar-fill';
+        fill.style.width = `${Math.max(2, Math.min(100, m.sharePct))}%`;
+        bar.appendChild(fill);
+
+        const sub = document.createElement('div');
+        sub.className = 'ag-st-m-sub';
+        sub.textContent = `${m.requests} ${tUi('statsReqs')} · $${m.priceIn}/1M ${tUi('statsIn')} · $${m.priceCache}/1M ${tUi('statsCache')} · $${m.priceOut}/1M ${tUi('statsOut')}`;
+
+        row.appendChild(top);
+        row.appendChild(bar);
+        row.appendChild(sub);
+        list.appendChild(row);
+      }
+      const curAcct = detectCurrentAccountEmail();
+      const hiddenList = Array.isArray(statsExcludedModels[curAcct]) ? statsExcludedModels[curAcct] : [];
+      if (hiddenList.length > 0) {
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'ag-st-refresh-btn';
+        restoreBtn.style.alignSelf = 'flex-start';
+        restoreBtn.textContent = isRu
+          ? `Показать скрытые модели (${hiddenList.length})`
+          : `Restore hidden models (${hiddenList.length})`;
+        restoreBtn.addEventListener('click', () => {
+          delete statsExcludedModels[curAcct];
+          persistStore();
+          try { localStorage.removeItem(ACCOUNT_STATS_LS_KEY); } catch {}
+          accountStatsCache = null;
+          fetchAccountStats(true);
+        });
+        list.appendChild(restoreBtn);
+      }
+      bodyEl.replaceChildren(list);
+      return;
+    }
+
+    // Recent tab
+    const recList = document.createElement('div');
+    recList.className = 'ag-st-list';
+    for (const r of periodData.recent || []) {
+      const row = document.createElement('div');
+      row.className = 'ag-st-row';
+      const top = document.createElement('div');
+      top.className = 'ag-st-row-top';
+      const title = document.createElement('div');
+      title.className = 'ag-st-row-title';
+      title.textContent = r.title || `Chat ${String(r.id || '').slice(0, 8)}`;
+      const meta = document.createElement('div');
+      meta.className = 'ag-st-row-meta';
+      meta.textContent = `${r.model} · ${formatRelativeTime(r.lastTs)}`;
+      top.appendChild(title);
+      top.appendChild(meta);
+
+      const sub = document.createElement('div');
+      sub.className = 'ag-st-m-sub';
+      sub.textContent = `${formatCompactTokens(r.tokens)} ${tUi('statsTokens')} · ${formatUsd(r.costUsd)} · ${r.requests} ${tUi('statsReqs')}`;
+
+      row.appendChild(top);
+      row.appendChild(sub);
+      recList.appendChild(row);
+    }
+    bodyEl.replaceChildren(recList);
+  }
+
+  function buildAccountStatsSection() {
+    const sec = document.createElement('div');
+    sec.id = 'ag-account-stats-section';
+    sec.dataset.lang = currentLanguage;
+
+    const header = document.createElement('div');
+    header.className = 'ag-am-header';
+    const title = document.createElement('div');
+    title.className = 'ag-am-title';
+    title.textContent = tUi('Account Statistics');
+    const refBtn = document.createElement('button');
+    refBtn.type = 'button';
+    refBtn.className = 'ag-st-refresh-btn';
+    refBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg><span>${tUi('Refresh')}</span>`;
+    refBtn.addEventListener('click', () => fetchAccountStats(true));
+    header.appendChild(title);
+    header.appendChild(refBtn);
+    sec.appendChild(header);
+
+    const desc = document.createElement('div');
+    desc.className = 'ag-am-desc';
+    desc.textContent = tUi('Usage across all local conversations and official API cost estimate.');
+    sec.appendChild(desc);
+
+    const card = document.createElement('div');
+    card.className = 'ag-st-card';
+
+    const topbar = document.createElement('div');
+    topbar.className = 'ag-st-topbar';
+
+    const tabSeg = document.createElement('div');
+    tabSeg.className = 'ag-st-seg';
+    for (const [id, key] of [['overview', 'Overview'], ['models', 'StatsModels'], ['recent', 'Recent']]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ag-st-seg-btn';
+      btn.setAttribute('data-st-tab', id);
+      btn.textContent = tUi(key);
+      btn.addEventListener('click', () => {
+        accountStatsTab = id;
+        renderAccountStatsBody();
+      });
+      tabSeg.appendChild(btn);
+    }
+
+    const perSeg = document.createElement('div');
+    perSeg.className = 'ag-st-seg';
+    for (const [id, key] of [['all', 'AllTime'], ['30d', '30d'], ['7d', '7d']]) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ag-st-seg-btn';
+      btn.setAttribute('data-st-period', id);
+      btn.textContent = tUi(key);
+      btn.addEventListener('click', () => {
+        accountStatsPeriod = id;
+        renderAccountStatsBody();
+      });
+      perSeg.appendChild(btn);
+    }
+
+    topbar.appendChild(tabSeg);
+    topbar.appendChild(perSeg);
+    card.appendChild(topbar);
+
+    const bodyEl = document.createElement('div');
+    bodyEl.className = 'ag-st-body';
+    card.appendChild(bodyEl);
+    sec.appendChild(card);
+
+    return sec;
+  }
+
+  function syncAccountStatsSection() {
+    const target = findAccountInsertionPoint();
+    const existing = document.getElementById('ag-account-stats-section');
+    if (!target) {
+      if (existing) existing.remove();
+      return;
+    }
+    const { parent, before } = target;
+    let sec = existing;
+    if (!sec || sec.parentElement !== parent || sec.dataset.lang !== currentLanguage) {
+      if (sec) sec.remove();
+      sec = buildAccountStatsSection();
+      if (before) {
+        parent.insertBefore(sec, before);
+      } else {
+        parent.appendChild(sec);
+      }
+      renderAccountStatsBody();
+      fetchAccountStats(false);
+    }
+    const anchor = before || null;
+    if (sec.nextElementSibling !== anchor) {
+      parent.insertBefore(sec, anchor);
+    }
+  }
+
+  // =========================================================================
   // DYNAMIC USAGE QUOTA CIRCLE COLORS (GREEN / YELLOW / ORANGE / RED)
   // =========================================================================
   function getQuotaColor(pct) {
@@ -6744,6 +7721,7 @@
   let globalHoverGuardInstalled = false;
 
   const EFFORT_LEVEL_COLORS = {
+    Minimal: '#38bdf8',      // Crisp ice-cyan — минимальный / сверхбыстрый
     Low: '#34d399',          // Emerald mint — лёгкий и быстрый
     Medium: '#60a5fa',       // Sky blue — сбалансированный стандартный
     High: '#fb923c',         // Warm amber-orange — глубокое размышление
@@ -6810,7 +7788,8 @@
       return 'Extra High';
     }
     if (/\bhigh\b|\bhoch\b|\bélevé\b|\balto\b|высокий|높음|مرتفع/.test(low) || /(?:^|\s)高(?:\s|$)/.test(low)) return 'High';
-    if (/\blow\b|\bminimal\b|\bniedrig\b|\bfaible\b|\bbajo\b|\bbaixo\b|низкий|낮음|منخفض/.test(low) || /(?:^|\s)低(?:\s|$)/.test(low)) return 'Low';
+    if (/\bminimal\b|\bmin\b|минимальн|mínimo|极简|最小|최소|مختصر/.test(low)) return 'Minimal';
+    if (/\blow\b|\bniedrig\b|\bfaible\b|\bbajo\b|\bbaixo\b|низкий|낮음|منخفض/.test(low) || /(?:^|\s)低(?:\s|$)/.test(low)) return 'Low';
     if (/\bmedium\b|\bstandard\b|\bnormal\b|\bmittel\b|\bmoyen\b|\bmedio\b|\bmédio\b|средний|보통|متوسط/.test(low) || /(?:^|\s)中(?:\s|$)/.test(low)) return 'Medium';
     return null;
   }
@@ -6873,10 +7852,20 @@
       return 'Medium';
     }
     if (
-      low === 'low' ||
       low === 'minimal' ||
+      low === 'min' ||
+      low === 'минимальный' ||
+      low === 'минимально' ||
+      low === 'мин' ||
+      low === 'мин.' ||
+      /^(?:minimal|min)(?:[\s:–—\-·•(\n]|$)/.test(low)
+    ) {
+      return 'Minimal';
+    }
+    if (
+      low === 'low' ||
       low === 'низкий' ||
-      /^(?:low|minimal)(?:[\s:–—\-·•(\n]|$)/.test(low)
+      /^low(?:[\s:–—\-·•(\n]|$)/.test(low)
     ) {
       return 'Low';
     }
@@ -7133,7 +8122,7 @@
       if (!orig || orig.length < 3 || orig.length > 64) continue;
       if (classifyEffortOptionText(orig)) continue;
       const cleaned = orig
-        .replace(/\s+(?:Extra High|Low|Medium|High)\s*$/i, '')
+        .replace(/\s+(?:Extra High|Minimal|Low|Medium|High)\s*$/i, '')
         .replace(/\s+New\s*$/i, '')
         .trim();
       if (isReservedNonModelLabel(cleaned)) continue;
@@ -7816,8 +8805,26 @@
     const mainRowNameNodes = new Set(mainRows.map((r) => r.nameNode).filter(Boolean));
     const mainRowEls = mainRows.map((r) => r.outerRow).filter(Boolean);
 
-    // Locate Orchestrator's sub-model popup structurally across popup portals ONLY (never walk full chat DOM!)
+    // Locate Orchestrator's sub-model popup structurally (both explicit testids AND external/nested portals)
     const candidateBoxes = new Set();
+    const explicitOrchRows = Array.from(
+      document.querySelectorAll('[data-testid="orchestrator-picker-row"], [data-testid="orchestrator-picker-default"]')
+    ).filter((el) => !isInsideOurUi(el) && (!usageEl || !usageEl.contains(el)));
+    if (explicitOrchRows.length > 0) {
+      let common = explicitOrchRows[0].parentElement;
+      while (common && common !== document.body && common !== document.documentElement && common !== mainMenu) {
+        if (explicitOrchRows.every((r) => common.contains(r))) break;
+        common = common.parentElement;
+      }
+      if (common && common !== document.body && common !== document.documentElement && common !== mainMenu) {
+        if (!usageEl || !common.contains(usageEl)) {
+          if (!Array.from(mainRowNameNodes).some((mn) => common.contains(mn))) {
+            candidateBoxes.add(common);
+          }
+        }
+      }
+    }
+
     const scanRoots = getPopupScanRoots(mainMenu);
     for (const scanRoot of scanRoots) {
       const walker = document.createTreeWalker(scanRoot, NodeFilter.SHOW_TEXT, null);
@@ -7833,23 +8840,28 @@
         const p = tn.parentElement;
         if (!p) continue;
 
-        // Ignore text nodes that belong to one of mainMenu's own primary in-column rows (unless inside a nested submenu)
+        const insideOrchTestId = Boolean(
+          p.closest && p.closest('[data-testid="orchestrator-picker-row"], [data-testid="orchestrator-picker-default"]')
+        );
+        // Ignore text nodes that belong to one of mainMenu's own primary in-column rows (unless inside Orchestrator picker or nested submenu)
         const pr = p.getBoundingClientRect();
         const isHiddenInsideMenu = pr.width === 0 && pr.height === 0 && mainMenu.contains(p);
         const isHorizontallyOutside =
           mainRect.width > 0 && pr.width > 0 && (pr.left >= mainRect.right - 34 || pr.right <= mainRect.left + 34);
         const isPortaledOutsideMenu = !mainMenu.contains(p);
-        if (!isHiddenInsideMenu && !isHorizontallyOutside && !isPortaledOutsideMenu) {
+        if (!insideOrchTestId && !isHiddenInsideMenu && !isHorizontallyOutside && !isPortaledOutsideMenu) {
           continue;
         }
 
-        let matchesModel = false;
-        for (const m of MODEL_CATALOG) {
-          if (m.key === 'orchestrator') continue;
-          const cLow = (customModelNames[m.key] || '').trim().toLowerCase();
-          if (tLow.includes(m.original.toLowerCase()) || (cLow && tLow.includes(cLow))) {
-            matchesModel = true;
-            break;
+        let matchesModel = insideOrchTestId;
+        if (!matchesModel) {
+          for (const m of MODEL_CATALOG) {
+            if (m.key === 'orchestrator') continue;
+            const cLow = (customModelNames[m.key] || '').trim().toLowerCase();
+            if (tLow.includes(m.original.toLowerCase()) || (cLow && tLow.includes(cLow))) {
+              matchesModel = true;
+              break;
+            }
           }
         }
         if (!matchesModel) continue;
@@ -7863,7 +8875,13 @@
           if (mainRowEls.some((re) => cur === re)) break;
           const cr = cur.getBoundingClientRect();
           if (cr.width > 480 || cr.height > 560) break;
-          if (mainRect.width > 0 && cr.width > 0 && cr.left < mainRect.right - 40 && cr.right > mainRect.left + 40) {
+          if (
+            !insideOrchTestId &&
+            mainRect.width > 0 &&
+            cr.width > 0 &&
+            cr.left < mainRect.right - 40 &&
+            cr.right > mainRect.left + 40
+          ) {
             break;
           }
           bestBox = cur;
@@ -8618,12 +9636,25 @@
       el.removeAttribute('data-ag-base-badge-dimmed');
     });
 
+    const normModelKey = (k) => String(k || '').toLowerCase().replace(/-\d+(?:-\d+)?-/g, '-');
+    const resolveBaseRowForCm = (cm) => {
+      if (!cm) return null;
+      const direct = rowByKey.get(cm.baseKey);
+      if (direct) return direct;
+      const targetNorm = normModelKey(cm.baseKey);
+      for (const [k, r] of rowByKey.entries()) {
+        if (normModelKey(k) === targetNorm) return r;
+      }
+      if (isOrchSubmenu && cm.showInOrchestrator) {
+        return availRows[0] || rows[0] || null;
+      }
+      return null;
+    };
+
     const activeCmId = isOrchSubmenu ? activeOrchCustomModelId : activeCustomModelId;
     const activeCm = getCustomModelById(activeCmId);
     const desiredCms = customModels.filter((cm) => {
       if (isOrchSubmenu && !cm.showInOrchestrator) return false;
-      if (isOrchSubmenu && (cm.planTier === 'pro' || cm.planTier === 'ultra')) return false;
-      if (isOrchSubmenu && !rowByKey.has(cm.baseKey)) return false;
       return true;
     });
     const desiredIds = new Set(desiredCms.map((cm) => cm.id));
@@ -8846,7 +9877,7 @@
     }
 
     desiredCms.forEach((cm, cmIdx) => {
-      const baseEntry = rowByKey.get(cm.baseKey);
+      const baseEntry = resolveBaseRowForCm(cm);
       const nativeBaseUnavailable = Boolean(baseEntry && isNativeRowUnavailable(baseEntry));
       const planTier = cm.planTier || 'auto';
       const baseUnavailable = Boolean(
@@ -8857,7 +9888,9 @@
         !baseUnavailable &&
         !nativeBaseUnavailable &&
         activeCmId === cm.id &&
-        (!isOrchSubmenu ? detected.model && detected.model.key === cm.baseKey : true);
+        (!isOrchSubmenu
+          ? detected.model && (detected.model.key === cm.baseKey || normModelKey(detected.model.key) === normModelKey(cm.baseKey))
+          : true);
       const cmEffort = cm.effort || 'Medium';
 
       const paidSourceRow =
@@ -8893,7 +9926,7 @@
         cmRow.addEventListener('click', (e) => {
           e.stopPropagation();
           e.preventDefault();
-          const curTargetBase = rowByKey.get(cm.baseKey) || rows[0];
+          const curTargetBase = resolveBaseRowForCm(cm) || rows[0];
           const curBaseUnavail = Boolean(curTargetBase && isNativeRowUnavailable(curTargetBase));
           if (cmRow.dataset.agCmUnavailable === '1' || curBaseUnavail) {
             const upgradeRow = (curBaseUnavail ? curTargetBase : firstPaidRow) || curTargetBase;
@@ -8928,11 +9961,20 @@
               : null;
           })();
           if (isOrchSubmenu) {
+            const desiredCmEff = cm.effort || 'Medium';
             bindCurrentChatCustomModel(null, cm.id);
             syncModelEffortSlider();
             syncComposerActiveCustomModel();
             applyActiveCustomModelChatMask(document.body);
             triggerNativeModelRowClick(curTargetBase);
+            if (realBackendEff && realBackendEff !== desiredCmEff) {
+              setTimeout(() => {
+                applyEffortForActiveModel(desiredCmEff, document.getElementById('ag-effort-card'), null, () => {
+                  syncComposerActiveCustomModel();
+                  applyActiveCustomModelChatMask(document.body);
+                });
+              }, 60);
+            }
           } else {
             const baseAlreadyActive = Boolean(detected.model && detected.model.key === cm.baseKey);
             bindCurrentChatCustomModel(cm.id, activeOrchCustomModelId);
@@ -9552,6 +10594,107 @@
   const composerOrigNodeText = new WeakMap();
   const composerLastAppliedText = new WeakMap();
 
+  function replaceOrchestratorSubmodelTextNodes(containerEl, activeOrchCm) {
+    if (!containerEl) return;
+    const walker = document.createTreeWalker(containerEl, NodeFilter.SHOW_TEXT, null);
+    const nodes = [];
+    let n;
+    while ((n = walker.nextNode())) {
+      if (isInsideOurUi(n)) continue;
+      nodes.push(n);
+    }
+
+    if (!activeOrchCm) {
+      for (const tn of nodes) {
+        if (composerOrigNodeText.has(tn)) {
+          const origRaw = composerOrigNodeText.get(tn);
+          if (tn.nodeValue !== origRaw) tn.nodeValue = origRaw;
+          composerOrigNodeText.delete(tn);
+          composerLastAppliedText.delete(tn);
+        }
+      }
+      return;
+    }
+
+    const candSet = new Set();
+    const addVariant = (s) => {
+      const clean = String(s || '').trim();
+      if (!clean || /^orchestrator$/i.test(clean)) return;
+      candSet.add(clean);
+      const stripped = clean.replace(/^(Gemini)\s+4\s+(Neon|Hydrogen|Carbon|Helium)\b/i, '$1 $2');
+      if (stripped !== clean) candSet.add(stripped);
+      const withFour = clean.replace(/^(Gemini)\s+(Neon|Hydrogen|Carbon|Helium)\b/i, '$1 4 $2');
+      if (withFour !== clean) candSet.add(withFour);
+    };
+
+    const baseM = MODEL_CATALOG.find((m) => m.key === activeOrchCm.baseKey);
+    if (baseM) {
+      addVariant(baseM.original);
+      addVariant(customModelNames[baseM.key]);
+    }
+    for (const m of MODEL_CATALOG) {
+      if (m.key === 'orchestrator') continue;
+      addVariant(m.original);
+      addVariant(customModelNames[m.key]);
+    }
+    const modelCands = Array.from(candSet).sort((a, b) => b.length - a.length);
+    const effortWordRe = /\b(Extra[\s-]+High|Minimal|Low|Medium|High)\b|(Сверхвысокий|Минимальный|Низкий|Средний|Высокий)/gi;
+    const standaloneEffortRe = /^(?:Extra[\s-]+High|Minimal|Low|Medium|High|Сверхвысокий|Минимальный|Низкий|Средний|Высокий)$/i;
+    const shortCodenameRe = /\b(Neon|Carbon|Hydrogen|Helium)\b/i;
+    const desiredEffRaw = activeOrchCm.effort || 'Medium';
+    const desiredEffText =
+      currentLanguage && currentLanguage !== 'en' ? tUi(desiredEffRaw) || desiredEffRaw : desiredEffRaw;
+
+    let sawSubmodel = false;
+    for (const tn of nodes) {
+      if (composerOrigNodeText.has(tn)) {
+        const prevApp = composerLastAppliedText.get(tn);
+        if (prevApp !== undefined && tn.nodeValue !== prevApp) {
+          composerOrigNodeText.delete(tn);
+          composerLastAppliedText.delete(tn);
+        }
+      }
+      const origRaw = composerOrigNodeText.has(tn) ? composerOrigNodeText.get(tn) : tn.nodeValue || '';
+      const trimmed = origRaw.trim();
+      if (!trimmed || /^orchestrator$/i.test(trimmed)) continue;
+
+      let nextTxt = origRaw;
+      let matchedHere = false;
+      for (const cand of modelCands) {
+        const esc = cand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(esc, 'i');
+        if (re.test(nextTxt)) {
+          nextTxt = nextTxt.replace(re, activeOrchCm.name);
+          matchedHere = true;
+          sawSubmodel = true;
+          break;
+        }
+      }
+      if (!matchedHere && shortCodenameRe.test(trimmed) && !/\b(?:new|новое)\b/i.test(trimmed)) {
+        nextTxt = nextTxt.replace(shortCodenameRe, activeOrchCm.name);
+        matchedHere = true;
+        sawSubmodel = true;
+      }
+
+      if (matchedHere) {
+        nextTxt = nextTxt.replace(effortWordRe, desiredEffText);
+        // Handle truncated effort suffix in main menu row like "Gemini Neon H..."
+        nextTxt = nextTxt.replace(/\s+(?:[A-ZА-Я]\.\.\.|…)$/, ` ${desiredEffText}`);
+      } else if (sawSubmodel && standaloneEffortRe.test(trimmed)) {
+        nextTxt = origRaw.replace(trimmed, desiredEffText);
+        matchedHere = true;
+      }
+
+      if (matchedHere) {
+        if (!composerOrigNodeText.has(tn)) {
+          composerOrigNodeText.set(tn, origRaw);
+        }
+        composerLastAppliedText.set(tn, nextTxt);
+        if (tn.nodeValue !== nextTxt) tn.nodeValue = nextTxt;
+      }
+    }
+  }
+
   function syncComposerActiveCustomModel() {
     const activeCm = getCustomModelById(activeCustomModelId);
     const activeOrchCm = getCustomModelById(activeOrchCustomModelId);
@@ -9596,7 +10739,7 @@
         const btnText = (btn.textContent || '').replace(/\s+/g, ' ').trim();
         if (btnText && btnText.length <= 64 && !customModels.some((cm) => btnText.toLowerCase().includes(cm.name.toLowerCase()))) {
           const cleanBtnModel = btnText
-            .replace(/\s+(?:Extra High|Low|Medium|High)\s*$/i, '')
+            .replace(/\s+(?:Extra High|Minimal|Low|Medium|High)\s*$/i, '')
             .replace(/\s+New\s*$/i, '')
             .trim();
           if (/^(?:Gemini|Claude|GPT|OpenAI|o[1-9]|Codex|DeepSeek|Llama|Mistral|Qwen)\s+[A-Za-z0-9._ -]{1,36}$/i.test(cleanBtnModel)) {
@@ -9653,20 +10796,7 @@
           });
         }
       } else if (activeOrchCm && matchedModel.key === 'orchestrator') {
-        if (!composerOrigNodeText.has(matchedTn)) {
-          composerOrigNodeText.set(matchedTn, matchedTn.nodeValue);
-        }
-        const origRaw = composerOrigNodeText.get(matchedTn);
-        const baseM = MODEL_CATALOG.find((m) => m.key === activeOrchCm.baseKey);
-        if (baseM) {
-          const baseDisp = (customModelNames[baseM.key] || '').trim() || baseM.original;
-          let nextTxt = origRaw.replace(new RegExp(baseDisp.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), activeOrchCm.name);
-          if (nextTxt === origRaw) {
-            nextTxt = origRaw.replace(new RegExp(baseM.original.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'), activeOrchCm.name);
-          }
-          composerLastAppliedText.set(matchedTn, nextTxt);
-          if (matchedTn.nodeValue !== nextTxt) matchedTn.nodeValue = nextTxt;
-        }
+        replaceOrchestratorSubmodelTextNodes(btn, activeOrchCm);
       } else {
         // Real model of this chat does NOT match activeCustomModelId -> restore clean native text & icon!
         if (composerOrigNodeText.has(matchedTn)) {
@@ -9675,12 +10805,23 @@
           composerOrigNodeText.delete(matchedTn);
           composerLastAppliedText.delete(matchedTn);
         }
+        replaceOrchestratorSubmodelTextNodes(btn, null);
         btn.querySelectorAll('img.ag-cm-composer-icon').forEach((el) => el.remove());
         btn.querySelectorAll('[data-ag-cm-icon-hidden="1"]').forEach((el) => {
           el.style.removeProperty('display');
           el.removeAttribute('data-ag-cm-icon-hidden');
         });
       }
+    }
+
+    if (openMenu) {
+      try {
+        const menuRows = collectMenuModelRows(openMenu, openMenu, openInfo && openInfo.usageEl, false);
+        const orchRow = menuRows.find((r) => r && r.model && r.model.key === 'orchestrator');
+        if (orchRow && orchRow.outerRow) {
+          replaceOrchestratorSubmodelTextNodes(orchRow.outerRow, activeOrchCm || null);
+        }
+      } catch {}
     }
   }
 
@@ -10493,7 +11634,7 @@
       itemsByLevel[lvl] = chosen;
     }
 
-    const orderedLevels = ['Low', 'Medium', 'High', 'Extra High'].filter((l) => Boolean(itemsByLevel[l]));
+    const orderedLevels = ['Minimal', 'Low', 'Medium', 'High', 'Extra High'].filter((l) => Boolean(itemsByLevel[l]));
     return { box, itemsByLevel, availableLevels: orderedLevels };
   }
 
@@ -10576,6 +11717,7 @@
 
   function formatEffortLikeSample(sample, targetEffort) {
     const mapLower = {
+      Minimal: 'minimal',
       Low: 'low',
       Medium: 'medium',
       High: 'high',
@@ -10690,13 +11832,14 @@
       if (/(?:extra[_\s-]*high|xhigh|\bmax\b)/i.test(low)) return 'Extra High';
       if (/[_\s(-]high\b|^high$/i.test(low)) return 'High';
       if (/[_\s(-](?:medium|med|normal|standard)\b|^medium$/i.test(low)) return 'Medium';
-      if (/[_\s(-](?:low|min|minimal)\b|^low$/i.test(low)) return 'Low';
+      if (/[_\s(-](?:minimal|min)\b|^minimal$|^min$/i.test(low)) return 'Minimal';
+      if (/[_\s(-]low\b|^low$/i.test(low)) return 'Low';
     }
     return null;
   }
 
   function mapEffortEntries(byEffortMap) {
-    const order = ['Low', 'Medium', 'High', 'Extra High'];
+    const order = ['Minimal', 'Low', 'Medium', 'High', 'Extra High'];
     const byLevel = new Map();
     if (!(byEffortMap instanceof Map)) return { byLevel, availableLevels: [] };
     for (const [k, opt] of byEffortMap.entries()) {
@@ -10736,7 +11879,10 @@
       }
       if (matchedFamily) {
         const { byLevel, availableLevels } = mapEffortEntries(matchedFamily.group.byEffort);
-        const targetOpt = byLevel.get(targetEffort) || (targetEffort === 'Extra High' ? byLevel.get('High') : null);
+        const targetOpt =
+          byLevel.get(targetEffort) ||
+          (targetEffort === 'Extra High' ? byLevel.get('High') : null) ||
+          (targetEffort === 'Minimal' ? byLevel.get('Low') : null);
         if (targetOpt) {
           if (availableLevels.length >= 2 && typeof onAppliedLevels === 'function') {
             discoveredModelEfforts[getEffectiveEffortCacheKey(model, orchSubModel)] = availableLevels;
@@ -10757,7 +11903,10 @@
 
     if (effortGroupFromHook && effortGroupFromHook.byEffort instanceof Map && rawSetSelectedModel) {
       const { byLevel, availableLevels } = mapEffortEntries(effortGroupFromHook.byEffort);
-      const targetOpt = byLevel.get(targetEffort) || (targetEffort === 'Extra High' ? byLevel.get('High') : null);
+      const targetOpt =
+        byLevel.get(targetEffort) ||
+        (targetEffort === 'Extra High' ? byLevel.get('High') : null) ||
+        (targetEffort === 'Minimal' ? byLevel.get('Low') : null);
       if (targetOpt) {
         if (availableLevels.length >= 2 && typeof onAppliedLevels === 'function') {
           discoveredModelEfforts[getEffectiveEffortCacheKey(model, orchSubModel)] = availableLevels;
@@ -10773,16 +11922,19 @@
       const targetOrigLow = model.original.toLowerCase();
       const siblings = new Map();
       for (const opt of xacValue.modelOptions) {
-        if (!opt || opt.disabled || opt.isCustom || !opt.label) continue;
+        if (!opt || opt.disabled || !opt.label) continue;
         const cat = findCatalogModelByText(opt.label);
         if (!cat || (cat.key !== model.key && cat.original.toLowerCase() !== targetOrigLow)) continue;
         const lvl = normalizeEffortLevelKey('', opt);
         if (lvl && !siblings.has(lvl)) siblings.set(lvl, opt);
       }
       if (siblings.size >= 2) {
-        const order = ['Low', 'Medium', 'High', 'Extra High'];
+        const order = ['Minimal', 'Low', 'Medium', 'High', 'Extra High'];
         const availableLevels = order.filter((lvl) => siblings.has(lvl));
-        const targetOpt = siblings.get(targetEffort) || (targetEffort === 'Extra High' ? siblings.get('High') : null);
+        const targetOpt =
+          siblings.get(targetEffort) ||
+          (targetEffort === 'Extra High' ? siblings.get('High') : null) ||
+          (targetEffort === 'Minimal' ? siblings.get('Low') : null);
         if (targetOpt) {
           if (typeof onAppliedLevels === 'function') {
             discoveredModelEfforts[getEffectiveEffortCacheKey(model, orchSubModel)] = availableLevels;
@@ -10845,7 +11997,8 @@
       if (levelEls.size >= 2) {
         const targetEl =
           levelEls.get(targetEffort) ||
-          (targetEffort === 'Extra High' ? levelEls.get('High') : null);
+          (targetEffort === 'Extra High' ? levelEls.get('High') : null) ||
+          (targetEffort === 'Minimal' ? levelEls.get('Low') : null);
         if (targetEl) {
           const tp = targetEl.props;
           if (valueChangeFn && tp.value !== undefined) {
@@ -10910,7 +12063,8 @@
     const { box, itemsByLevel, availableLevels } = subInfo;
     const itemEl =
       itemsByLevel[targetEffort] ||
-      (targetEffort === 'Extra High' && itemsByLevel['High'] ? itemsByLevel['High'] : null);
+      (targetEffort === 'Extra High' && itemsByLevel['High'] ? itemsByLevel['High'] : null) ||
+      (targetEffort === 'Minimal' && itemsByLevel['Low'] ? itemsByLevel['Low'] : null);
     if (!itemEl) return false;
 
     box.removeAttribute('data-ag-blocked-submenu');
@@ -11962,6 +13116,7 @@
     const card = document.createElement('div');
     card.id = 'ag-effort-card';
     card.dataset.modelKey = effectiveKey;
+    card.dataset.effortKey = efforts.join(',');
     card.dataset.effortCount = String(efforts.length);
     card.style.setProperty('--ag-live-accent', accent);
     card.style.fontFamily = fontFamily;
@@ -12027,7 +13182,9 @@
       rowWrap.className = 'ag-ef-vlabel-row';
       const lbl = document.createElement('span');
       lbl.className = 'ag-ef-vlabel';
-      lbl.textContent = tUi(efforts[i] === 'Extra High' ? 'Extra' : efforts[i]);
+      lbl.textContent = tUi(
+        efforts[i] === 'Extra High' ? 'Extra' : efforts[i] === 'Minimal' ? 'Min' : efforts[i]
+      );
       rowWrap.appendChild(lbl);
       labelsEl.appendChild(rowWrap);
       labelEls[i] = lbl;
@@ -12077,8 +13234,25 @@
       currentIdx = Math.max(0, Math.min(count - 1, idx));
       renderSliderAt(currentIdx);
       const targetEffort = efforts[currentIdx];
+      const normKey = (k) => String(k || '').toLowerCase().replace(/-\d+(?:-\d+)?-/g, '-');
       const activeCmNow = getCustomModelById(activeCustomModelId);
-      if (activeCmNow && model.key === activeCmNow.baseKey) {
+      const activeOrchCmNow = getCustomModelById(activeOrchCustomModelId);
+      if (model.key === 'orchestrator' && activeOrchCmNow) {
+        activeOrchCmNow.effort = targetEffort;
+        persistStore();
+        syncComposerActiveCustomModel();
+        try {
+          const openInfoNow = findOpenModelMenu();
+          if (openInfoNow && openInfoNow.menu) {
+            syncOrchestratorSubmenus(openInfoNow.menu, openInfoNow.usageEl);
+          } else {
+            syncOrchestratorSubmenus(menu, null);
+          }
+        } catch {}
+      } else if (
+        activeCmNow &&
+        (model.key === activeCmNow.baseKey || normKey(model.key) === normKey(activeCmNow.baseKey))
+      ) {
         activeCmNow.effort = targetEffort;
         persistStore();
       } else {
@@ -12087,6 +13261,7 @@
       }
       applyEffortForActiveModel(targetEffort, card, (discoveredLevels) => {
         if (discoveredLevels.length !== count) {
+          card.dataset.effortKey = '';
           card.dataset.effortCount = '0';
           setTimeout(syncModelEffortSlider, 30);
         }
@@ -12203,20 +13378,55 @@
       lastMenuOrchSubModel = null;
     }
     const effectiveKey = getEffectiveEffortCacheKey(model, resolvedOrchSubModel);
+    // Live-discover exact effort levels from React Fiber (handles Minimal..Extra High & Google AI Studio API key models immediately!)
+    try {
+      const { rowFibers } = activeRow ? collectRowSubmenuControllers(triggerEl || activeRow, listParent) : { rowFibers: [] };
+      const { xacValue, effortGroupFromHook } = findModelSelectorFiberHandles(menu, rowFibers);
+      if (effortGroupFromHook && effortGroupFromHook.byEffort instanceof Map) {
+        const { availableLevels } = mapEffortEntries(effortGroupFromHook.byEffort);
+        if (availableLevels.length >= 2) {
+          discoveredModelEfforts[effectiveKey] = availableLevels;
+        }
+      } else if (xacValue && Array.isArray(xacValue.modelOptions) && model && model.key !== 'orchestrator') {
+        const targetOrigLow = model.original.toLowerCase();
+        const sibLevels = new Set();
+        for (const opt of xacValue.modelOptions) {
+          if (!opt || opt.disabled || !opt.label) continue;
+          const cat = findCatalogModelByText(opt.label);
+          if (!cat || (cat.key !== model.key && cat.original.toLowerCase() !== targetOrigLow)) continue;
+          const lvl = normalizeEffortLevelKey('', opt);
+          if (lvl) sibLevels.add(lvl);
+        }
+        const ordered = ['Minimal', 'Low', 'Medium', 'High', 'Extra High'].filter((l) => sibLevels.has(l));
+        if (ordered.length >= 2) {
+          discoveredModelEfforts[effectiveKey] = ordered;
+        }
+      }
+    } catch {}
     const expectedEfforts = getExpectedEffortsForSelection(model, resolvedOrchSubModel);
 
+    const normKey = (k) => String(k || '').toLowerCase().replace(/-\d+(?:-\d+)?-/g, '-');
     const activeCm = getCustomModelById(activeCustomModelId);
-    const isUsingCustomModel = Boolean(activeCm && model.key === activeCm.baseKey);
-    const activeDisplayName = isUsingCustomModel
+    const activeOrchCm = model.key === 'orchestrator' ? getCustomModelById(activeOrchCustomModelId) : null;
+    const isUsingCustomModel = Boolean(
+      activeCm && (model.key === activeCm.baseKey || normKey(model.key) === normKey(activeCm.baseKey))
+    );
+    const activeDisplayName = activeOrchCm
+      ? `Orchestrator · ${activeOrchCm.name}`
+      : isUsingCustomModel
       ? activeCm.name
       : (customModelNames[model.key] || '').trim() || model.original;
-    const effectiveEffort = isUsingCustomModel ? activeCm.effort || effort : effort;
+    const effectiveEffort = activeOrchCm
+      ? activeOrchCm.effort || effort
+      : isUsingCustomModel
+      ? activeCm.effort || effort
+      : effort;
 
     if (
       existing &&
       surface.contains(existing) &&
       existing.dataset.modelKey === effectiveKey &&
-      existing.dataset.effortCount === String(expectedEfforts.length)
+      existing.dataset.effortKey === expectedEfforts.join(',')
     ) {
       if (typeof existing._agSyncFromDom === 'function') {
         existing._agSyncFromDom(effectiveEffort, activeDisplayName);
@@ -12345,6 +13555,7 @@
           safe(() => hideInjectedSystemPrompts(document.body));
           safe(() => syncAppearanceSection());
           safe(() => syncApplicationSection());
+          safe(() => syncAccountStatsSection());
           safe(() => syncChatCustomModelBinding());
           safe(() => scheduleSyncModelEffortSlider());
           safe(() => applyActiveCustomModelChatMask(document.body));
@@ -12421,6 +13632,7 @@
           try { if (currentLanguage !== 'en') applyUiLanguage(document.body); } catch {}
           try { syncAppearanceSection(); } catch {}
           try { syncApplicationSection(); } catch {}
+          try { syncAccountStatsSection(); } catch {}
         };
         tabSyncTimer1 = setTimeout(resyncTabs, 30);
         tabSyncTimer2 = setTimeout(resyncTabs, 140);

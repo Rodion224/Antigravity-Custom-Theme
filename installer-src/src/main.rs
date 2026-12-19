@@ -45,6 +45,7 @@ pub struct ElectronStatus {
     pub asar_path: String,
     pub exists: bool,
     pub patched: bool,
+    pub installed_version: String,
     pub has_backup: bool,
     pub running: bool,
 }
@@ -639,27 +640,125 @@ pub fn detect_rust_exe(custom: Option<&Path>) -> Option<PathBuf> {
     cands.into_iter().find(|p| p.is_file())
 }
 
-fn is_process_running(image_name: &str) -> bool {
-    let filter = format!("IMAGENAME eq {image_name}");
-    let Ok(out) = hidden_cmd("tasklist")
-        .args(["/FI", &filter, "/NH"])
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .output()
-    else {
-        return false;
+#[cfg(windows)]
+fn query_process_image_path(pid: u32) -> Option<String> {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, QueryFullProcessImageNameW, PROCESS_QUERY_LIMITED_INFORMATION,
     };
-    let text = String::from_utf8_lossy(&out.stdout).to_ascii_lowercase();
-    text.contains(&image_name.to_ascii_lowercase())
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return None;
+        }
+        let mut buf = [0u16; 1024];
+        let mut len: u32 = buf.len() as u32;
+        let ok = QueryFullProcessImageNameW(h, 0, buf.as_mut_ptr(), &mut len);
+        CloseHandle(h);
+        if ok != 0 && len > 0 {
+            Some(String::from_utf16_lossy(&buf[..len as usize]))
+        } else {
+            None
+        }
+    }
 }
 
-fn kill_process(image_name: &str) {
-    let _ = hidden_cmd("taskkill")
-        .args(["/IM", image_name, "/F"])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
+#[cfg(windows)]
+fn find_verified_pids(image_name: &str, required_path_substr: Option<&str>) -> Vec<u32> {
+    use windows_sys::Win32::Foundation::{CloseHandle, INVALID_HANDLE_VALUE};
+    use windows_sys::Win32::System::Diagnostics::ToolHelp::{
+        CreateToolhelp32Snapshot, Process32FirstW, Process32NextW, PROCESSENTRY32W,
+        TH32CS_SNAPPROCESS,
+    };
+    let target_low = image_name.to_ascii_lowercase();
+    let req_low = required_path_substr.map(|s| s.to_ascii_lowercase());
+    let self_pid = std::process::id();
+    let mut pids = Vec::new();
+    unsafe {
+        let snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+        if snap == INVALID_HANDLE_VALUE || snap.is_null() {
+            return pids;
+        }
+        let mut entry: PROCESSENTRY32W = std::mem::zeroed();
+        entry.dwSize = std::mem::size_of::<PROCESSENTRY32W>() as u32;
+        if Process32FirstW(snap, &mut entry) != 0 {
+            loop {
+                let nul_pos = entry
+                    .szExeFile
+                    .iter()
+                    .position(|&c| c == 0)
+                    .unwrap_or(entry.szExeFile.len());
+                let exe = String::from_utf16_lossy(&entry.szExeFile[..nul_pos]).to_ascii_lowercase();
+                if exe == target_low && entry.th32ProcessID != self_pid {
+                    let full_low = query_process_image_path(entry.th32ProcessID)
+                        .map(|p| p.to_ascii_lowercase())
+                        .unwrap_or_default();
+                    // Hard guard: never touch Discord or unrelated apps even if something spoofs a name
+                    if !full_low.contains("discord") {
+                        let path_ok = match &req_low {
+                            Some(req) => full_low.is_empty() || full_low.contains(req),
+                            None => true,
+                        };
+                        if path_ok {
+                            pids.push(entry.th32ProcessID);
+                        }
+                    }
+                }
+                if Process32NextW(snap, &mut entry) == 0 {
+                    break;
+                }
+            }
+        }
+        CloseHandle(snap);
+    }
+    pids
 }
+
+#[cfg(not(windows))]
+fn find_verified_pids(_image_name: &str, _required_path_substr: Option<&str>) -> Vec<u32> {
+    Vec::new()
+}
+
+fn is_process_running(image_name: &str) -> bool {
+    let req = if image_name.eq_ignore_ascii_case("Antigravity.exe") {
+        Some("antigravity")
+    } else if image_name.eq_ignore_ascii_case("antigravity-rust.exe") {
+        Some("antigravity")
+    } else if image_name.eq_ignore_ascii_case("theme-sidecar.exe") {
+        Some("custom-theme")
+    } else {
+        None
+    };
+    !find_verified_pids(image_name, req).is_empty()
+}
+
+#[cfg(windows)]
+fn kill_process(image_name: &str) {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
+    let req = if image_name.eq_ignore_ascii_case("Antigravity.exe") {
+        Some("antigravity")
+    } else if image_name.eq_ignore_ascii_case("antigravity-rust.exe") {
+        Some("antigravity")
+    } else if image_name.eq_ignore_ascii_case("theme-sidecar.exe") {
+        Some("custom-theme")
+    } else {
+        None
+    };
+    let pids = find_verified_pids(image_name, req);
+    for pid in pids {
+        unsafe {
+            let h = OpenProcess(PROCESS_TERMINATE, 0, pid);
+            if !h.is_null() {
+                let _ = TerminateProcess(h, 0);
+                CloseHandle(h);
+            }
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn kill_process(_image_name: &str) {}
 
 pub fn inspect_electron_status(asar_opt: Option<&Path>) -> ElectronStatus {
     let asar_path = asar_opt.map(|p| p.to_path_buf());
@@ -669,12 +768,21 @@ pub fn inspect_electron_status(asar_opt: Option<&Path>) -> ElectronStatus {
         .map(|p| p.with_file_name("app.asar.backup").is_file())
         .unwrap_or(false);
     let mut patched = false;
+    let mut installed_version = String::new();
     if exists {
         if let Some(ref p) = asar_path {
             if let Ok((meta, payload)) = read_asar(p) {
-                let u_has = get_asar_text(&meta, &payload, "dist/utils.js")
-                    .map(|s| s.contains(HOOK_START))
-                    .unwrap_or(false);
+                let u_txt = get_asar_text(&meta, &payload, "dist/utils.js").ok();
+                let u_has = u_txt.as_ref().map(|s| s.contains(HOOK_START)).unwrap_or(false);
+                if let Some(ref txt) = u_txt {
+                    if let Some(idx) = txt.find("AG_THEME_VER:") {
+                        let rest = &txt[idx + "AG_THEME_VER:".len()..];
+                        let ver: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '.' || *c == '-').collect();
+                        if !ver.is_empty() {
+                            installed_version = ver;
+                        }
+                    }
+                }
                 let p_has = get_asar_text(&meta, &payload, "dist/preload.js")
                     .map(|s| s.contains(HOOK_START))
                     .unwrap_or(false);
@@ -686,6 +794,7 @@ pub fn inspect_electron_status(asar_opt: Option<&Path>) -> ElectronStatus {
         asar_path: asar_path.map(|p| p.display().to_string()).unwrap_or_default(),
         exists,
         patched,
+        installed_version,
         has_backup,
         running: is_process_running("Antigravity.exe"),
     }
@@ -782,7 +891,12 @@ pub fn install_electron_with_log(
     if !utils_src.contains(UTILS_ANCHOR) {
         return Err(format!("Anchor not found in dist/utils.js: {UTILS_ANCHOR}"));
     }
-    let utils_patched = utils_src.replacen(UTILS_ANCHOR, &format!("{UTILS_ANCHOR}\n        {UTILS_HOOK}"), 1);
+    let stamped_utils_hook = UTILS_HOOK.replacen(
+        HOOK_START,
+        &format!("{HOOK_START}\n        /* AG_THEME_VER:{} */", env!("CARGO_PKG_VERSION")),
+        1,
+    );
+    let utils_patched = utils_src.replacen(UTILS_ANCHOR, &format!("{UTILS_ANCHOR}\n        {stamped_utils_hook}"), 1);
 
     let preload_src = strip_existing_hook(&get_asar_text(&meta, &payload, "dist/preload.js")?);
     let preload_patched = format!("{}\n{}\n", preload_src.trim_end(), PRELOAD_HOOK);
@@ -846,10 +960,17 @@ pub fn uninstall_electron_with_log(
 
 pub fn install_rust_addon_with_log(
     addons_root: &Path,
+    close_running: bool,
     log: &mut dyn FnMut(&str, &str),
 ) -> Result<(), String> {
     let dir = addons_root.join("custom-theme");
     fs::create_dir_all(&dir).map_err(|e| format!("mkdir {}: {e}", dir.display()))?;
+
+    if close_running && is_process_running("antigravity-rust.exe") {
+        log("info", "[INFO] Closing antigravity-rust.exe...");
+        kill_process("antigravity-rust.exe");
+        std::thread::sleep(std::time::Duration::from_millis(650));
+    }
 
     if is_process_running("theme-sidecar.exe") {
         log("info", "[INFO] Stopping running theme-sidecar.exe before update...");
@@ -857,7 +978,15 @@ pub fn install_rust_addon_with_log(
         std::thread::sleep(std::time::Duration::from_millis(450));
     }
 
-    fs::write(dir.join("addon.json"), ADDON_JSON.as_bytes()).map_err(|e| e.to_string())?;
+    let addon_json_out = if let Ok(mut v) = serde_json::from_str::<Value>(ADDON_JSON) {
+        if let Some(obj) = v.as_object_mut() {
+            obj.insert("version".to_string(), json!(env!("CARGO_PKG_VERSION")));
+        }
+        serde_json::to_string_pretty(&v).unwrap_or_else(|_| ADDON_JSON.to_string())
+    } else {
+        ADDON_JSON.to_string()
+    };
+    fs::write(dir.join("addon.json"), addon_json_out.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(dir.join("mount.js"), MOUNT_JS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(dir.join("preload.js"), PRELOAD_JS.as_bytes()).map_err(|e| e.to_string())?;
     fs::write(dir.join("custom_theme.js"), CUSTOM_THEME_JS.as_bytes()).map_err(|e| e.to_string())?;
@@ -885,12 +1014,19 @@ pub fn install_rust_addon_with_log(
 
 pub fn uninstall_rust_addon_with_log(
     addons_root: &Path,
+    close_running: bool,
     log: &mut dyn FnMut(&str, &str),
 ) -> Result<(), String> {
     let dir = addons_root.join("custom-theme");
     if !dir.exists() {
         log("info", &format!("[INFO] Rust addon folder does not exist: {}", dir.display()));
         return Ok(());
+    }
+
+    if close_running && is_process_running("antigravity-rust.exe") {
+        log("info", "[INFO] Closing antigravity-rust.exe...");
+        kill_process("antigravity-rust.exe");
+        std::thread::sleep(std::time::Duration::from_millis(650));
     }
 
     if is_process_running("theme-sidecar.exe") {
@@ -1048,7 +1184,7 @@ fn run_cli() {
                     had_err = true;
                 }
             }
-            if let Err(e) = uninstall_rust_addon_with_log(&rust_root, &mut cli_log) {
+            if let Err(e) = uninstall_rust_addon_with_log(&rust_root, auto_yes, &mut cli_log) {
                 eprintln!("[ERROR] Rust uninstall: {e}");
                 had_err = true;
             }
@@ -1077,7 +1213,7 @@ fn run_cli() {
                 eprintln!("[ERROR] {e}");
                 had_err = true;
             }
-            if let Err(e) = install_rust_addon_with_log(&rust_root, &mut cli_log) {
+            if let Err(e) = install_rust_addon_with_log(&rust_root, auto_yes, &mut cli_log) {
                 eprintln!("[ERROR] {e}");
                 had_err = true;
             }
@@ -1096,7 +1232,7 @@ fn run_cli() {
             } else {
                 println!("[SKIP] Official Antigravity app.asar not found, skipping Electron patch.");
             }
-            if let Err(e) = install_rust_addon_with_log(&rust_root, &mut cli_log) {
+            if let Err(e) = install_rust_addon_with_log(&rust_root, auto_yes, &mut cli_log) {
                 eprintln!("[ERROR] Rust addon error: {e}");
                 had_err = true;
             }

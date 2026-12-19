@@ -74,8 +74,10 @@ enum IpcCmd {
         asar_path: String,
         #[serde(rename = "rustAddonsRoot")]
         rust_addons_root: String,
-        #[serde(rename = "closeRunningElectron")]
+        #[serde(rename = "closeRunningElectron", default)]
         close_running_electron: bool,
+        #[serde(rename = "closeRunningRust", default)]
+        close_running_rust: bool,
     },
     Uninstall {
         electron: bool,
@@ -86,8 +88,10 @@ enum IpcCmd {
         rust_addons_root: String,
         #[serde(rename = "cleanShared")]
         clean_shared: bool,
-        #[serde(rename = "closeRunningElectron")]
+        #[serde(rename = "closeRunningElectron", default)]
         close_running_electron: bool,
+        #[serde(rename = "closeRunningRust", default)]
+        close_running_rust: bool,
     },
 }
 
@@ -446,6 +450,7 @@ pub fn run_gui() {
                             asar_path,
                             rust_addons_root,
                             close_running_electron,
+                            close_running_rust,
                         } => {
                             let asar_opt = if asar_path.trim().is_empty() {
                                 cur_asar.clone()
@@ -494,7 +499,11 @@ pub fn run_gui() {
                                 }
 
                                 if rust {
-                                    if let Err(e) = install_rust_addon_with_log(&rust_root, &mut logger) {
+                                    if let Err(e) = install_rust_addon_with_log(
+                                        &rust_root,
+                                        close_running_rust,
+                                        &mut logger,
+                                    ) {
                                         push_log(&p, "err", &format!("[ERROR] Rust addon: {e}"));
                                         ok = false;
                                     }
@@ -520,6 +529,7 @@ pub fn run_gui() {
                             rust_addons_root,
                             clean_shared,
                             close_running_electron,
+                            close_running_rust,
                         } => {
                             let asar_opt = if asar_path.trim().is_empty() {
                                 cur_asar.clone()
@@ -558,7 +568,11 @@ pub fn run_gui() {
                                 }
 
                                 if rust {
-                                    if let Err(e) = uninstall_rust_addon_with_log(&rust_root, &mut logger) {
+                                    if let Err(e) = uninstall_rust_addon_with_log(
+                                        &rust_root,
+                                        close_running_rust,
+                                        &mut logger,
+                                    ) {
                                         push_log(&p, "err", &format!("[ERROR] Rust uninstall: {e}"));
                                         ok = false;
                                     }

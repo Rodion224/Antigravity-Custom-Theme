@@ -922,8 +922,8 @@
       updBtnSet: 'Установить v',
       botActive: 'Тема активна',
       botNone: 'Не установлено',
-      confirmCloseTitle: 'Закрыть Antigravity.exe?',
-      confirmCloseBody: 'Antigravity.exe запущен и блокирует app.asar. Закрыть его автоматически и продолжить?',
+      confirmCloseTitle: 'Закрыть запущенный Antigravity?',
+      confirmCloseBody: 'Закрыть выбранный клиент ({apps}) перед применением изменений и продолжить?',
       confirmUninstallTitle: 'Подтвердите удаление',
       confirmUninstallEl: 'Откатить патч обычного Antigravity (Electron) к оригиналу?',
       confirmUninstallRust: 'Удалить аддон custom-theme для Cheburektt/antigravity-rust?',
@@ -987,8 +987,8 @@
       updBtnSet: 'Update to v',
       botActive: 'Theme active',
       botNone: 'Not installed',
-      confirmCloseTitle: 'Close Antigravity.exe?',
-      confirmCloseBody: 'Antigravity.exe is running and locks app.asar. Close it automatically and proceed?',
+      confirmCloseTitle: 'Close running Antigravity?',
+      confirmCloseBody: 'Close selected client ({apps}) before applying changes and proceed?',
       confirmUninstallTitle: 'Confirm Uninstall',
       confirmUninstallEl: 'Restore Official Antigravity (Electron) app.asar and remove patch?',
       confirmUninstallRust: 'Remove custom-theme addon for Cheburektt/antigravity-rust?',
@@ -1120,8 +1120,9 @@
     // Electron badges
     const elOk = state.electron.patched;
     const elFound = state.electron.exists;
+    const elVer = state.electron.installedVersion ? ` v${state.electron.installedVersion}` : '';
     const elBadgeCls = 'badge ' + (elOk ? 'ok' : elFound ? 'ready' : 'missing');
-    const elBadgeTxt = elOk ? t('badgePatched') : elFound ? t('badgeReady') : t('badgeMissing');
+    const elBadgeTxt = elOk ? `${t('badgePatched')}${elVer}` : elFound ? t('badgeReady') : t('badgeMissing');
     $('homeElBadge').className = elBadgeCls;
     $('homeElBadge').textContent = elBadgeTxt;
     $('pathElBadge').className = elBadgeCls;
@@ -1198,8 +1199,14 @@
       setTab('log');
       return;
     }
-    if (elEnabled && state && state.electron.running && !forceCloseEl) {
-      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), false, () => runInstall(true));
+    const needCloseEl = !!(elEnabled && state && state.electron.running);
+    const needCloseRust = !!(rustEnabled && state && state.rust.running);
+    if ((needCloseEl || needCloseRust) && !forceCloseEl) {
+      const apps = [
+        needCloseEl ? 'Antigravity.exe' : null,
+        needCloseRust ? 'antigravity-rust.exe' : null,
+      ].filter(Boolean).join(' + ');
+      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody').replace('{apps}', apps), false, () => runInstall(true));
       return;
     }
     busy = true;
@@ -1210,13 +1217,20 @@
       rust: rustEnabled,
       asarPath: $('elPathInput').value.trim(),
       rustAddonsRoot: $('rustAddonsInput').value.trim(),
-      closeRunningElectron: !!forceCloseEl,
+      closeRunningElectron: !!(forceCloseEl && elEnabled),
+      closeRunningRust: !!(forceCloseEl && rustEnabled),
     });
   }
 
   function runUninstall(doEl, doRust, forceCloseEl) {
-    if (doEl && state && state.electron.running && !forceCloseEl) {
-      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody'), true, () => runUninstall(doEl, doRust, true));
+    const needCloseEl = !!(doEl && state && state.electron.running);
+    const needCloseRust = !!(doRust && state && state.rust.running);
+    if ((needCloseEl || needCloseRust) && !forceCloseEl) {
+      const apps = [
+        needCloseEl ? 'Antigravity.exe' : null,
+        needCloseRust ? 'antigravity-rust.exe' : null,
+      ].filter(Boolean).join(' + ');
+      showConfirm(t('confirmCloseTitle'), t('confirmCloseBody').replace('{apps}', apps), true, () => runUninstall(doEl, doRust, true));
       return;
     }
     busy = true;
@@ -1228,7 +1242,8 @@
       asarPath: $('elPathInput').value.trim(),
       rustAddonsRoot: $('rustAddonsInput').value.trim(),
       cleanShared,
-      closeRunningElectron: !!forceCloseEl,
+      closeRunningElectron: !!(forceCloseEl && doEl),
+      closeRunningRust: !!(forceCloseEl && doRust),
     });
   }
 

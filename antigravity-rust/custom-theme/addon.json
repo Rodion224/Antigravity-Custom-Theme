@@ -1,7 +1,7 @@
 {
   "id": "custom-theme",
   "name": "Antigravity Custom Theme",
-  "version": "2.0.1",
+  "version": "2.1.5",
   "ipcPrefix": "ag-theme:",
   "sidecar": "theme-sidecar.exe",
   "preload": "preload.js",

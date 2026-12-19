@@ -8,17 +8,11 @@ for decoded steps (thinking, diffs, tool calls, command logs), falling back to S
 """
 
 import datetime
-import glob
 import json
 import os
 import re
 import sqlite3
-import ssl
 import sys
-import urllib.error
-import urllib.parse
-import urllib.request
-import zipfile
 from pathlib import Path
 
 
@@ -78,6 +72,8 @@ def discover_live_language_servers(ag_dir: Path) -> list:
 
 
 def ls_rpc(server: dict, method: str, payload: dict, timeout: float = 12.0):
+    import ssl
+    import urllib.request
     csrf = server.get("csrfToken", "")
     urls = []
     if server.get("httpsPort"):
@@ -580,6 +576,7 @@ def resolve_project_name(pid: str, workspace_uris: list) -> str:
 
 
 def run_export(output_zip: str, include_thinking_logs: bool = True, include_artifacts: bool = True, progress_cb=None) -> dict:
+    import zipfile
     ag_dir = Path.home() / ".gemini" / "antigravity"
     out_path = Path(output_zip)
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -736,7 +733,531 @@ def run_export(output_zip: str, include_thinking_logs: bool = True, include_arti
     }
 
 
+def _pb_iter(buf: bytes):
+    i = 0
+    n = len(buf)
+    while i < n:
+        tag = 0
+        shift = 0
+        while i < n:
+            b = buf[i]
+            i += 1
+            tag |= (b & 0x7F) << shift
+            if not (b & 0x80):
+                break
+            shift += 7
+            if shift > 63:
+                return
+        fn = tag >> 3
+        wt = tag & 7
+        if wt == 0:
+            val = 0
+            shift = 0
+            while i < n:
+                b = buf[i]
+                i += 1
+                val |= (b & 0x7F) << shift
+                if not (b & 0x80):
+                    break
+                shift += 7
+                if shift > 63:
+                    return
+            yield fn, 0, val
+        elif wt == 1:
+            if i + 8 > n:
+                return
+            yield fn, 1, int.from_bytes(buf[i : i + 8], "little")
+            i += 8
+        elif wt == 2:
+            ln = 0
+            shift = 0
+            while i < n:
+                b = buf[i]
+                i += 1
+                ln |= (b & 0x7F) << shift
+                if not (b & 0x80):
+                    break
+                shift += 7
+                if shift > 63:
+                    return
+            if ln < 0 or i + ln > n:
+                return
+            yield fn, 2, buf[i : i + ln]
+            i += ln
+        elif wt == 5:
+            if i + 4 > n:
+                return
+            yield fn, 5, int.from_bytes(buf[i : i + 4], "little")
+            i += 4
+        else:
+            return
+
+
+def _pb_step_ts(meta_blob: bytes) -> int:
+    if not meta_blob:
+        return 0
+    for fn, wt, val in _pb_iter(meta_blob):
+        if fn == 1 and wt == 2:
+            for sfn, swt, sval in _pb_iter(val):
+                if sfn == 1 and swt == 0 and 1500000000 <= sval <= 2500000000:
+                    return int(sval)
+            return 0
+    return 0
+
+
+_MODEL_ENUM_FALLBACK = {
+    1318: "Gemini 3.8 Flash",
+    1319: "Gemini 3.8 Flash",
+    1322: "Gemini 3.8 Flash",
+    1525: "Gemini Hydrogen",
+    1526: "Gemini Hydrogen",
+    1530: "Gemini Hydrogen",
+    1532: "Gemini Neon",
+    1533: "Gemini Neon",
+    1535: "Gemini Neon",
+    1427: "Gemini Carbon",
+    1437: "Gemini Carbon",
+    1438: "Gemini Carbon",
+    1026: "Claude Opus 4.6",
+    1400: "Claude Opus 5.5",
+    1401: "Claude Opus 5.5",
+    1404: "Claude Sonnet 5.5",
+}
+
+
+def _canonicalize_model_name(name: str) -> str:
+    s = (name or "").strip()
+    if not s:
+        return s
+    return re.sub(r"^Gemini\s+4\s+(Neon|Hydrogen|Carbon|Helium)\b", r"Gemini \1", s, flags=re.IGNORECASE)
+
+
+def _normalize_model_name(m_enum: int, slug: str, disp: str) -> str:
+    raw = (disp or "").strip()
+    if raw:
+        for suf in (" (Low)", " (Medium)", " (High)", " (XHigh)", " (Thinking)", " (Minimal)"):
+            if raw.endswith(suf):
+                raw = raw[: -len(suf)].strip()
+        return _canonicalize_model_name(raw)
+    if m_enum in _MODEL_ENUM_FALLBACK:
+        return _MODEL_ENUM_FALLBACK[m_enum]
+    s = (slug or "").strip()
+    if s:
+        s = re.sub(r"-(low|medium|high|xhigh|tiered|thinking|minimal)$", "", s, flags=re.IGNORECASE)
+        pretty = " ".join(p.capitalize() if not p.replace(".", "").isdigit() else p for p in s.split("-"))
+        return _canonicalize_model_name(pretty)
+    return f"Model #{m_enum}" if m_enum else "Unknown Model"
+
+
+def _model_api_pricing(name: str, slug: str) -> tuple:
+    """Returns (input_per_1m, cache_read_per_1m, output_per_1m) in USD."""
+    key = f"{name} {slug}".lower()
+    if "opus" in key:
+        if any(v in key for v in ("4.5", "4-5", "4.6", "4-6", "5.5", "5-5")):
+            return (5.00, 0.50, 25.00)
+        return (15.00, 1.50, 75.00)
+    if "sonnet" in key:
+        return (3.00, 0.30, 15.00)
+    if "haiku" in key:
+        return (0.80, 0.08, 4.00)
+    if "flash" in key:
+        return (0.30, 0.075, 2.50)
+    if any(k in key for k in ("gpt", "o3", "o4", "o1")):
+        return (2.50, 0.625, 10.00)
+    # Gemini Pro / Hydrogen / Neon / Carbon official tier (<=200k context)
+    return (1.25, 0.3125, 10.00)
+
+
+def _parse_iso_ts(val) -> int:
+    if not val:
+        return 0
+    if isinstance(val, (int, float)):
+        v = int(val)
+        return v // 1000 if v > 10_000_000_000 else v
+    s = str(val).strip()
+    if not s:
+        return 0
+    try:
+        if s.endswith("Z"):
+            s = s[:-1] + "+00:00"
+        return int(datetime.datetime.fromisoformat(s).timestamp())
+    except Exception:
+        return 0
+
+
+def _parse_conv_db_events(db_path: Path, cid: str, fallback_ts: int) -> list:
+    out = []
+    try:
+        con = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True, timeout=1.5)
+        gen_rows = con.execute("SELECT idx, data FROM gen_metadata ORDER BY idx").fetchall()
+        if not gen_rows:
+            con.close()
+            return out
+        step_ts_map = {}
+        last_known_ts = 0
+        for idx, meta_blob in con.execute("SELECT idx, metadata FROM steps ORDER BY idx"):
+            ts = _pb_step_ts(meta_blob) if isinstance(meta_blob, (bytes, bytearray)) else 0
+            if ts:
+                last_known_ts = ts
+            elif last_known_ts:
+                ts = last_known_ts
+            if ts:
+                step_ts_map[idx] = ts
+        con.close()
+    except Exception:
+        return out
+
+    for g_idx, blob in gen_rows:
+        if not isinstance(blob, (bytes, bytearray)):
+            continue
+        m_enum = 0
+        slug = ""
+        disp = ""
+        in_t = 0
+        out_t = 0
+        cache_t = 0
+        think_t = 0
+        step_ref = -1
+        for fn, wt, val in _pb_iter(blob):
+            if fn == 1 and wt == 2:
+                for sfn, swt, sval in _pb_iter(val):
+                    if sfn == 3 and swt == 0:
+                        m_enum = int(sval)
+                    elif sfn == 19 and swt == 2:
+                        slug = sval.decode("utf-8", "ignore")
+                    elif sfn == 21 and swt == 2:
+                        disp = sval.decode("utf-8", "ignore")
+                    elif sfn == 4 and swt == 2:
+                        for ufn, uwt, uval in _pb_iter(sval):
+                            if ufn == 2 and uwt == 0:
+                                in_t = int(uval)
+                            elif ufn == 3 and uwt == 0:
+                                out_t = int(uval)
+                            elif ufn == 5 and uwt == 0:
+                                cache_t = int(uval)
+                            elif ufn == 9 and uwt == 0:
+                                think_t = int(uval)
+                    elif sfn == 20 and swt == 2:
+                        kv_k = ""
+                        kv_v = ""
+                        for kfn, kwt, kval in _pb_iter(sval):
+                            if kfn == 1 and kwt == 2:
+                                kv_k = kval.decode("utf-8", "ignore")
+                            elif kfn == 2 and kwt == 2:
+                                kv_v = kval.decode("utf-8", "ignore")
+                        if kv_k == "last_step_index" and kv_v.isdigit():
+                            step_ref = int(kv_v)
+                break
+        ts = step_ts_map.get(step_ref) or step_ts_map.get(g_idx) or fallback_ts
+        model_name = _normalize_model_name(m_enum, slug, disp)
+        p_in, p_cache, p_out = _model_api_pricing(model_name, slug)
+        cost_usd = (in_t * p_in + cache_t * p_cache + out_t * p_out) / 1_000_000.0
+        out.append([ts, model_name, in_t, cache_t, out_t, think_t, cost_usd, p_in, p_cache, p_out])
+    return out
+
+
+def collect_account_stats() -> dict:
+    ag_dir = Path.home() / ".gemini" / "antigravity"
+    convs_meta = {}
+    sum_db = ag_dir / "conversation_summaries.db"
+    if sum_db.is_file():
+        try:
+            con = sqlite3.connect(f"file:{sum_db}?mode=ro", uri=True, timeout=1.5)
+            for cid, title, lmt in con.execute(
+                "SELECT conversation_id, title, last_modified_time FROM conversation_summaries"
+            ):
+                if cid:
+                    convs_meta[cid] = {
+                        "title": title or "",
+                        "lastTs": _parse_iso_ts(lmt),
+                    }
+            con.close()
+        except Exception:
+            pass
+
+    cache_path = ag_dir / "stats_cache_v1.json"
+    cache_data = {"v": 1, "dbs": {}}
+    if cache_path.is_file():
+        try:
+            loaded = json.loads(cache_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict) and loaded.get("v") == 1 and isinstance(loaded.get("dbs"), dict):
+                cache_data = loaded
+        except Exception:
+            pass
+
+    now_ts = int(datetime.datetime.now().timestamp())
+    excluded_models = set()
+    try:
+        cfg_path = Path.home() / ".gemini" / "config" / "theme" / "model_names.json"
+        if cfg_path.is_file():
+            cfg_data = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(cfg_data, dict):
+                acct = str(cfg_data.get("__statsCurrentAccount__") or "").strip().lower()
+                excl_map = cfg_data.get("__statsExcludedModels__")
+                if acct and isinstance(excl_map, dict):
+                    arr = excl_map.get(acct)
+                    if isinstance(arr, list):
+                        excluded_models = {_canonicalize_model_name(str(x)) for x in arr if x}
+    except Exception:
+        pass
+
+    events = []
+    conv_dir = ag_dir / "conversations"
+    db_files = sorted(conv_dir.glob("*.db")) if conv_dir.is_dir() else []
+    cached_dbs = cache_data["dbs"]
+    new_cached_dbs = {}
+    cache_dirty = False
+
+    for db_path in db_files:
+        cid = db_path.stem
+        try:
+            st = db_path.stat()
+        except OSError:
+            continue
+        wal_path = db_path.with_name(db_path.name + "-wal")
+        try:
+            wst = wal_path.stat() if wal_path.is_file() else None
+        except OSError:
+            wst = None
+        mtime_ns = int(getattr(st, "st_mtime_ns", int(st.st_mtime * 1_000_000_000)))
+        size = int(st.st_size)
+        wal_mtime_ns = int(getattr(wst, "st_mtime_ns", int(wst.st_mtime * 1_000_000_000))) if wst else 0
+        wal_size = int(wst.st_size) if wst else 0
+        fallback_ts = (convs_meta.get(cid) or {}).get("lastTs", 0) or int(st.st_mtime)
+        conv_title = (convs_meta.get(cid) or {}).get("title", "") or f"Chat {cid[:8]}"
+
+        cached_entry = cached_dbs.get(cid)
+        if (
+            isinstance(cached_entry, dict)
+            and cached_entry.get("m") == mtime_ns
+            and cached_entry.get("s") == size
+            and cached_entry.get("wm", 0) == wal_mtime_ns
+            and cached_entry.get("ws", 0) == wal_size
+            and isinstance(cached_entry.get("e"), list)
+        ):
+            raw_ev = cached_entry["e"]
+        else:
+            raw_ev = _parse_conv_db_events(db_path, cid, fallback_ts)
+            cache_dirty = True
+        new_cached_dbs[cid] = {"m": mtime_ns, "s": size, "wm": wal_mtime_ns, "ws": wal_size, "e": raw_ev}
+
+        for row in raw_ev:
+            m_name = _canonicalize_model_name(row[1])
+            if m_name in excluded_models:
+                continue
+            events.append(
+                {
+                    "cid": cid,
+                    "title": conv_title,
+                    "ts": row[0],
+                    "model": m_name,
+                    "in": row[2],
+                    "cache": row[3],
+                    "out": row[4],
+                    "think": row[5],
+                    "cost": row[6],
+                    "p_in": row[7],
+                    "p_cache": row[8],
+                    "p_out": row[9],
+                }
+            )
+
+    if cache_dirty or len(new_cached_dbs) != len(cached_dbs):
+        try:
+            tmp_cache = cache_path.with_suffix(".tmp")
+            tmp_cache.write_text(json.dumps({"v": 1, "dbs": new_cached_dbs}, separators=(",", ":")), encoding="utf-8")
+            tmp_cache.replace(cache_path)
+        except Exception:
+            pass
+
+    def summarize_period(days_limit):
+        cutoff = now_ts - days_limit * 86400 if days_limit else 0
+        filtered = [e for e in events if e["ts"] >= cutoff] if cutoff else events
+        sessions = set()
+        in_sum = 0
+        cache_sum = 0
+        out_sum = 0
+        think_sum = 0
+        cost_sum = 0.0
+        hour_counts = [0] * 24
+        day_stats = {}
+        model_map = {}
+        conv_map = {}
+
+        for e in filtered:
+            sessions.add(e["cid"])
+            in_sum += e["in"]
+            cache_sum += e["cache"]
+            out_sum += e["out"]
+            think_sum += e["think"]
+            cost_sum += e["cost"]
+            tok = e["in"] + e["cache"] + e["out"]
+
+            dt = datetime.datetime.fromtimestamp(e["ts"])
+            hour_counts[dt.hour] += 1
+            d_key = dt.strftime("%Y-%m-%d")
+            ds = day_stats.setdefault(d_key, {"tokens": 0, "requests": 0, "cost": 0.0})
+            ds["tokens"] += tok
+            ds["requests"] += 1
+            ds["cost"] += e["cost"]
+
+            mm = model_map.setdefault(
+                e["model"],
+                {
+                    "name": e["model"],
+                    "requests": 0,
+                    "inputTokens": 0,
+                    "cacheReadTokens": 0,
+                    "outputTokens": 0,
+                    "totalTokens": 0,
+                    "costUsd": 0.0,
+                    "priceIn": e["p_in"],
+                    "priceCache": e["p_cache"],
+                    "priceOut": e["p_out"],
+                },
+            )
+            mm["requests"] += 1
+            mm["inputTokens"] += e["in"]
+            mm["cacheReadTokens"] += e["cache"]
+            mm["outputTokens"] += e["out"]
+            mm["totalTokens"] += tok
+            mm["costUsd"] += e["cost"]
+
+            cm = conv_map.setdefault(
+                e["cid"],
+                {
+                    "id": e["cid"],
+                    "title": e["title"],
+                    "lastTs": e["ts"],
+                    "tokens": 0,
+                    "costUsd": 0.0,
+                    "requests": 0,
+                    "modelCounts": {},
+                },
+            )
+            if e["ts"] > cm["lastTs"]:
+                cm["lastTs"] = e["ts"]
+            cm["tokens"] += tok
+            cm["costUsd"] += e["cost"]
+            cm["requests"] += 1
+            cm["modelCounts"][e["model"]] = cm["modelCounts"].get(e["model"], 0) + 1
+
+        # Streaks across active dates
+        sorted_days = sorted(day_stats.keys())
+        best_streak = 0
+        cur_run = 0
+        prev_ord = None
+        for dk in sorted_days:
+            ord_d = datetime.datetime.strptime(dk, "%Y-%m-%d").date().toordinal()
+            if prev_ord is not None and ord_d == prev_ord + 1:
+                cur_run += 1
+            else:
+                cur_run = 1
+            if cur_run > best_streak:
+                best_streak = cur_run
+            prev_ord = ord_d
+
+        today_date = datetime.datetime.fromtimestamp(now_ts).date()
+        current_streak = 0
+        check_ord = today_date.toordinal()
+        active_ords = {datetime.datetime.strptime(dk, "%Y-%m-%d").date().toordinal() for dk in sorted_days}
+        if check_ord not in active_ords and (check_ord - 1) in active_ords:
+            check_ord -= 1
+        while check_ord in active_ords:
+            current_streak += 1
+            check_ord -= 1
+
+        peak_hour_idx = max(range(24), key=lambda h: hour_counts[h]) if filtered else 0
+        models_list = sorted(model_map.values(), key=lambda x: (x["requests"], x["totalTokens"]), reverse=True)
+        total_reqs = len(filtered)
+        for m in models_list:
+            m["costUsd"] = round(m["costUsd"], 4)
+            m["sharePct"] = round((m["requests"] * 100.0 / total_reqs), 1) if total_reqs else 0.0
+
+        fav_model = models_list[0] if models_list else None
+
+        # 20-week (140 days) heatmap ending today
+        heatmap = []
+        for offset in range(139, -1, -1):
+            d_obj = datetime.datetime.fromtimestamp(now_ts - offset * 86400).date()
+            dk = d_obj.strftime("%Y-%m-%d")
+            ds = day_stats.get(dk)
+            heatmap.append(
+                {
+                    "date": dk,
+                    "tokens": ds["tokens"] if ds else 0,
+                    "requests": ds["requests"] if ds else 0,
+                    "costUsd": round(ds["cost"], 4) if ds else 0.0,
+                }
+            )
+
+        recent_list = []
+        for cm in sorted(conv_map.values(), key=lambda x: x["lastTs"], reverse=True)[:12]:
+            top_m = max(cm["modelCounts"].items(), key=lambda kv: kv[1])[0] if cm["modelCounts"] else ""
+            recent_list.append(
+                {
+                    "id": cm["id"],
+                    "title": cm["title"],
+                    "model": top_m,
+                    "tokens": cm["tokens"],
+                    "costUsd": round(cm["costUsd"], 4),
+                    "requests": cm["requests"],
+                    "lastTs": cm["lastTs"],
+                }
+            )
+
+        return {
+            "sessions": len(sessions),
+            "messages": total_reqs,
+            "inputTokens": in_sum,
+            "cacheReadTokens": cache_sum,
+            "outputTokens": out_sum,
+            "thinkingTokens": think_sum,
+            "totalTokens": in_sum + cache_sum + out_sum,
+            "totalCostUsd": round(cost_sum, 4),
+            "activeDays": len(sorted_days),
+            "currentStreak": current_streak,
+            "bestStreak": best_streak,
+            "peakHour": f"{peak_hour_idx:02d}:00",
+            "favoriteModel": (
+                {
+                    "name": fav_model["name"],
+                    "requests": fav_model["requests"],
+                    "tokens": fav_model["totalTokens"],
+                    "costUsd": fav_model["costUsd"],
+                }
+                if fav_model
+                else None
+            ),
+            "models": models_list,
+            "heatmap": heatmap,
+            "recent": recent_list,
+        }
+
+    return {
+        "ok": True,
+        "generatedAt": now_ts,
+        "periods": {
+            "all": summarize_period(None),
+            "30d": summarize_period(30),
+            "7d": summarize_period(7),
+        },
+    }
+
+
 def main():
+    try:
+        sys.stdout.reconfigure(encoding="utf-8")
+    except Exception:
+        pass
+    if len(sys.argv) >= 2 and sys.argv[1] == "--stats-json":
+        try:
+            print(json.dumps(collect_account_stats(), ensure_ascii=False), flush=True)
+        except Exception as exc:
+            print(json.dumps({"ok": False, "error": str(exc)}, ensure_ascii=False), flush=True)
+            sys.exit(1)
+        return
+
     if len(sys.argv) < 2:
         print(json.dumps({"ok": False, "error": "Missing output ZIP path"}))
         sys.exit(2)

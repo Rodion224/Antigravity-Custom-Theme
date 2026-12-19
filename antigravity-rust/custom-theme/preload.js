@@ -77,5 +77,6 @@
     startExport: (opts) => bridge.invoke('ag-theme:start-export-job', opts || {}),
     getExportStatus: (jobId) => bridge.invoke('ag-theme:export-job-status', { jobId }),
     revealFile: (filePath) => bridge.invoke('ag-theme:reveal-file', { path: filePath }),
+    getAccountStats: () => bridge.invoke('ag-theme:get-account-stats'),
   };
 })();

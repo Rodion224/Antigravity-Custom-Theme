@@ -453,6 +453,10 @@ fn handle_ipc(body: &[u8], state: &Arc<AppState>) -> (u16, &'static str, Vec<u8>
             let ok = reveal_in_explorer(path_str);
             (200, "OK", if ok { b"true".to_vec() } else { b"false".to_vec() })
         }
+        "ag-theme:get-account-stats" => {
+            let bytes = collect_account_stats_bytes(state);
+            (200, "OK", bytes)
+        }
         _ => (404, "Not Found", b"Unknown channel".to_vec()),
     }
 }
@@ -742,6 +746,60 @@ fn spawn_export_worker(
             });
         }
     });
+}
+
+fn collect_account_stats_bytes(state: &AppState) -> Vec<u8> {
+    let script_path = {
+        let p1 = state.addon_dir.join("export_chats.py");
+        if p1.is_file() {
+            p1
+        } else {
+            state.theme_dir.join("export_chats.py")
+        }
+    };
+    if !script_path.is_file() {
+        return serde_json::to_vec(&json!({
+            "ok": false,
+            "error": format!("Missing exporter script: {}", script_path.display())
+        }))
+        .unwrap_or_else(|_| b"{}".to_vec());
+    }
+    let script_arg = script_path.display().to_string();
+    for py_bin in ["python", "python3", "py"] {
+        let mut cmd = Command::new(py_bin);
+        if py_bin == "py" {
+            cmd.arg("-3");
+        }
+        cmd.arg(&script_arg)
+            .arg("--stats-json")
+            .env("PYTHONUTF8", "1")
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        if let Ok(output) = cmd.output() {
+            let out_s = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if !out_s.is_empty() && out_s.starts_with('{') {
+                return out_s.into_bytes();
+            }
+            let err_s = String::from_utf8_lossy(&output.stderr).trim().to_string();
+            return serde_json::to_vec(&json!({
+                "ok": false,
+                "error": if err_s.is_empty() { format!("Exit code: {:?}", output.status.code()) } else { err_s }
+            }))
+            .unwrap_or_else(|_| b"{}".to_vec());
+        }
+    }
+    serde_json::to_vec(&json!({
+        "ok": false,
+        "error": "Python 3 not found in PATH"
+    }))
+    .unwrap_or_else(|_| b"{}".to_vec())
 }
 
 fn reveal_in_explorer(path_str: &str) -> bool {

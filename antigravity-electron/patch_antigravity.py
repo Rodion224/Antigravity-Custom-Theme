@@ -255,6 +255,58 @@ UTILS_HOOK = r"""__HOOK_START__
                         })();
                         return { jobId };
                     });
+                    __agElectron.ipcMain.handle('ag-theme:get-account-stats', () => new Promise((resolve) => {
+                        try {
+                            if (!__agFs.existsSync(__agExportScript)) {
+                                resolve({ ok: false, error: 'Missing exporter script: ' + __agExportScript });
+                                return;
+                            }
+                            const scriptArgs = [__agExportScript, '--stats-json'];
+                            const bins = process.platform === 'win32'
+                                ? [['python', scriptArgs], ['python3', scriptArgs], ['py', ['-3', ...scriptArgs]]]
+                                : [['python3', scriptArgs], ['python', scriptArgs]];
+                            let idx = 0;
+                            const tryNext = () => {
+                                if (idx >= bins.length) {
+                                    resolve({ ok: false, error: 'Python 3 not found in PATH' });
+                                    return;
+                                }
+                                const [bin, bArgs] = bins[idx++];
+                                let child;
+                                try {
+                                    child = __agCp.spawn(bin, bArgs, {
+                                        env: Object.assign({}, process.env, { PYTHONUTF8: '1' }),
+                                        windowsHide: true,
+                                        stdio: ['ignore', 'pipe', 'pipe'],
+                                    });
+                                } catch {
+                                    tryNext();
+                                    return;
+                                }
+                                let out = '';
+                                let err = '';
+                                let done = false;
+                                child.stdout.on('data', (c) => { out += c.toString('utf-8'); });
+                                child.stderr.on('data', (c) => { err += c.toString('utf-8'); });
+                                child.on('error', () => {
+                                    if (!done && !out) tryNext();
+                                });
+                                child.on('close', (code) => {
+                                    if (done) return;
+                                    done = true;
+                                    try {
+                                        const parsed = JSON.parse((out || '').trim());
+                                        resolve(parsed);
+                                    } catch {
+                                        resolve({ ok: false, error: (err || out || ('Exit code ' + code)).trim() });
+                                    }
+                                });
+                            };
+                            tryNext();
+                        } catch (err) {
+                            resolve({ ok: false, error: String(err && err.message ? err.message : err) });
+                        }
+                    }));
                 }
                 const __agSes = hubContents.session;
                 if (__agSes && !__agSes.__agCspHooked) {
@@ -327,6 +379,7 @@ __HOOK_START__
                 startExport: (opts) => __agElectron.ipcRenderer.invoke('ag-theme:start-export-job', opts || {}),
                 getExportStatus: (jobId) => __agElectron.ipcRenderer.invoke('ag-theme:export-job-status', { jobId }),
                 revealFile: (filePath) => __agElectron.ipcRenderer.invoke('ag-theme:reveal-file', { path: filePath }),
+                getAccountStats: () => __agElectron.ipcRenderer.invoke('ag-theme:get-account-stats'),
             });
         }
     } catch {}
