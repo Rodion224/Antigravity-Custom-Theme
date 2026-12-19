@@ -275,14 +275,16 @@ pub fn download_and_self_update(download_url: &str, log: &mut dyn FnMut(&str, &s
     let _ = fs::remove_file(&tmp_exe);
 
     log("info", "[INFO] Downloading latest installer from GitHub Releases...");
-    let status = hidden_cmd("curl.exe")
+    let curl_res = hidden_cmd("curl.exe")
         .args([
-            "-fSL",
+            "-fsSL",
             "--ssl-no-revoke",
             "--connect-timeout",
-            "5",
+            "15",
             "--max-time",
-            "60",
+            "120",
+            "--retry",
+            "2",
             "-A",
             "AntigravityCustomThemeInstaller",
             "-o",
@@ -291,11 +293,55 @@ pub fn download_and_self_update(download_url: &str, log: &mut dyn FnMut(&str, &s
         .arg(download_url)
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
-        .status()
-        .map_err(|e| format!("Download error: {e}"))?;
+        .output();
 
-    if !status.success() || !tmp_exe.is_file() {
-        return Err("Failed to download update binary".to_string());
+    let mut curl_ok = false;
+    let mut curl_err = String::new();
+    match curl_res {
+        Ok(o) if o.status.success() && tmp_exe.is_file() => {
+            curl_ok = true;
+        }
+        Ok(o) => {
+            let err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+            curl_err = if err.is_empty() {
+                format!("curl exit code {:?}", o.status.code())
+            } else {
+                err
+            };
+        }
+        Err(e) => {
+            curl_err = format!("curl error: {e}");
+        }
+    }
+
+    if !curl_ok {
+        log("warn", "[INFO] curl failed, retrying via PowerShell...");
+        let _ = fs::remove_file(&tmp_exe);
+        let ps_res = hidden_cmd("powershell.exe")
+            .args([
+                "-NoProfile",
+                "-NonInteractive",
+                "-Command",
+                "[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; Invoke-WebRequest -UseBasicParsing -Uri $env:AG_UPD_URL -OutFile $env:AG_UPD_OUT",
+            ])
+            .env("AG_UPD_URL", download_url)
+            .env("AG_UPD_OUT", &tmp_exe)
+            .stdout(Stdio::null())
+            .stderr(Stdio::piped())
+            .output();
+        match ps_res {
+            Ok(o) if o.status.success() && tmp_exe.is_file() => {}
+            Ok(o) => {
+                let ps_err = String::from_utf8_lossy(&o.stderr).trim().to_string();
+                return Err(format!(
+                    "Failed to download update binary ({curl_err}{})",
+                    if ps_err.is_empty() { String::new() } else { format!("; ps: {ps_err}") }
+                ));
+            }
+            Err(e) => {
+                return Err(format!("Failed to download update binary ({curl_err}; ps: {e})"));
+            }
+        }
     }
 
     let meta = fs::metadata(&tmp_exe).map_err(|e| format!("Stat error: {e}"))?;
